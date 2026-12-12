@@ -1,0 +1,542 @@
+﻿<!doctype html>
+<html>
+  <head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body { font-family: Arial, sans-serif; margin: 18px; color: #111; }
+      .build-banner {
+        margin: 0 0 16px;
+        padding: 10px 12px;
+        border: 1px solid #f0c36d;
+        border-radius: 10px;
+        background: #fff7df;
+        color: #6b4e00;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .row { display: grid; grid-template-columns: 120px 1fr; gap: 10px; margin-bottom: 10px; align-items: center; }
+      input, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; }
+      textarea { min-height: 70px; resize: vertical; }
+      button { padding: 10px 14px; border: 0; border-radius: 10px; background: #0b57d0; color: white; font-weight: 600; cursor: pointer; }
+      button.secondary { background: #eee; color: #222; }
+      .actions { display: flex; gap: 10px; margin: 12px 0 18px; }
+      .status { margin-top: 10px; font-size: 13px; color: #444; white-space: pre-wrap; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+      .card { border: 1px solid #e5e5e5; border-radius: 12px; overflow: hidden; background: #fff; }
+      .card img { width: 100%; height: 160px; object-fit: cover; display: block; background: #f3f3f3; }
+      .meta { padding: 8px 10px; font-size: 12px; color: #333; }
+      .meta .small { color: #666; }
+      .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+      .hint { color: #666; font-size: 13px; margin-top: 4px; }
+      .audit { margin-top: 22px; padding: 16px; border: 2px solid #d7e3f7; border-radius: 12px; background: #f8fbff; }
+      .audit-entry { display: flex; gap: 8px; margin: 10px 0; }
+      .audit-entry input { flex: 1; }
+      .audit-list { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+      .audit-list th, .audit-list td { padding: 8px; border-bottom: 1px solid #ddd; text-align: left; }
+      .audit-list button { padding: 5px 8px; background: #777; }
+      .audit-ok { color: #137333; }
+      .audit-move { color: #b06000; }
+      .audit-new { color: #0b57d0; }
+      .audit-error { color: #b3261e; }
+    </style>
+    <script src="config.js"></script>
+  <script src="gas-runner.js"></script>
+</head>
+  <body>
+    <div class="build-banner">Locations app build 2026-09-12 â€“ lagerrevisjon</div>
+    <div class="top">
+      <h2 style="margin:0;">Kasse / lagersted</h2>
+      <div class="hint">Ã…pne f.eks. <code>?app=locations&amp;kassekode=K26-1009</code></div>
+    </div>
+
+    <div class="row" style="margin-top:14px;">
+      <div>Kassekode</div>
+      <input id="kassekode" placeholder="f.eks. K26-1009" />
+    </div>
+    <div class="row">
+      <div>Lagersted</div>
+      <div>
+        <select id="lagerstedSelect" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; font-size:14px;">
+          <option value="">(velg lagerstedâ€¦)</option>
+        </select>
+        <div class="hint" style="margin-top:6px;">
+          Velg fra Drive-mappene under â€œBÃ¸kerâ€. Dette fyller feltet under.
+        </div>
+        <input id="lagersted" placeholder="f.eks. Garasjen" style="margin-top:8px;" />
+      </div>
+    </div>
+    <div class="row">
+      <div>Notat</div>
+      <textarea id="notes" placeholder="Valgfrittâ€¦"></textarea>
+    </div>
+
+    <div class="actions">
+      <button onclick="save()">Lagre</button>
+      <button class="secondary" onclick="refresh()">Last inn</button>
+      <button class="secondary" onclick="loadImages()">Spine-bilder</button>
+    </div>
+
+    <div id="folder" class="status"></div>
+    <div id="cover" class="status"></div>
+    <div id="status" class="status"></div>
+
+    <section class="audit">
+      <h3 style="margin:0;">Lagerrevisjon</h3>
+      <div class="hint">Velg lagersted over og legg inn kassene du fysisk ser der.</div>
+      <div class="audit-entry">
+        <input id="auditCode" placeholder="Kassekode" autocomplete="off" />
+        <button onclick="addAuditCode()">Legg til</button>
+      </div>
+      <div class="actions">
+        <button class="secondary" onclick="previewWarehouseAudit()">Kontroller listen</button>
+        <button onclick="confirmWarehouseAudit()">Bekreft alle pÃ¥ lagerstedet</button>
+        <button class="secondary" onclick="clearWarehouseAudit()">TÃ¸m</button>
+      </div>
+      <div id="auditStatus" class="status"></div>
+      <div id="auditResults"></div>
+    </section>
+
+    <div style="margin-top:14px;">
+      <div class="top" style="align-items:center;">
+        <h3 style="margin:18px 0 10px;">Bilder i valgt lagersted</h3>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <select id="lagerSort" style="padding:8px; border:1px solid #ccc; border-radius:8px;">
+            <option value="NEWEST">Nyeste</option>
+            <option value="OLDEST">Eldste</option>
+            <option value="A_Z">Aâ€“Ã…</option>
+            <option value="Z_A">Ã…â€“A</option>
+          </select>
+          <button class="secondary" onclick="loadLagerstedImages()">Vis</button>
+        </div>
+      </div>
+      <div id="lagerImages" class="grid"></div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <div class="top" style="align-items:center;">
+        <h3 style="margin:18px 0 10px;">Bilder i kassemappa</h3>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <select id="boxSort" style="padding:8px; border:1px solid #ccc; border-radius:8px;">
+            <option value="NEWEST">Nyeste</option>
+            <option value="OLDEST">Eldste</option>
+            <option value="A_Z">Aâ€“Ã…</option>
+            <option value="Z_A">Ã…â€“A</option>
+          </select>
+          <button class="secondary" onclick="loadBoxFolderFiles()">Vis</button>
+        </div>
+      </div>
+      <div id="boxFiles" class="grid"></div>
+    </div>
+
+    <h3 style="margin:18px 0 10px;">Bilder</h3>
+    <div id="images" class="grid"></div>
+
+    <script>
+      let auditCodes = [];
+      let auditPreview = null;
+      const AUDIT_STORAGE_KEY = 'babelb_locations_audit_v1';
+
+      function qs(name) {
+        const u = new URL(window.location.href);
+        return (u.searchParams.get(name) || '').trim();
+      }
+
+      function setStatus(text) {
+        document.getElementById('status').textContent = text || '';
+      }
+
+      function escapeHtml(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/\"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function normalizeAuditCode(value) {
+        return String(value || '').trim().toUpperCase().replace(/\s+/g, ' ');
+      }
+
+      function saveAuditDraft() {
+        try {
+          localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify({
+            lagersted: document.getElementById('lagersted').value.trim(),
+            codes: auditCodes
+          }));
+        } catch (err) {}
+      }
+
+      function loadAuditDraft() {
+        try {
+          const draft = JSON.parse(localStorage.getItem(AUDIT_STORAGE_KEY) || 'null');
+          if (!draft) return;
+          auditCodes = Array.isArray(draft.codes) ? draft.codes.map(normalizeAuditCode).filter(Boolean) : [];
+          if (draft.lagersted && !document.getElementById('lagersted').value) {
+            document.getElementById('lagersted').value = String(draft.lagersted);
+          }
+        } catch (err) {}
+        renderAuditRows();
+      }
+
+      function addAuditCode() {
+        const input = document.getElementById('auditCode');
+        const code = normalizeAuditCode(input.value);
+        if (!code) return;
+        if (auditCodes.indexOf(code) === -1) auditCodes.push(code);
+        input.value = code.length > 2 ? code.slice(0, -2) : '';
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+        auditPreview = null;
+        saveAuditDraft();
+        renderAuditRows();
+      }
+
+      function removeAuditCode(index) {
+        auditCodes.splice(index, 1);
+        auditPreview = null;
+        saveAuditDraft();
+        renderAuditRows();
+      }
+
+      function clearWarehouseAudit(keepStatus) {
+        auditCodes = [];
+        auditPreview = null;
+        try { localStorage.removeItem(AUDIT_STORAGE_KEY); } catch (err) {}
+        if (!keepStatus) document.getElementById('auditStatus').textContent = '';
+        renderAuditRows();
+      }
+
+      function auditStatusLabel(row) {
+        if (!row || !row.status) return { text: 'Ikke kontrollert', css: '' };
+        if (row.status === 'ALREADY_HERE') return { text: 'Allerede her', css: 'audit-ok' };
+        if (row.status === 'MOVE_REQUIRED') return { text: 'Flyttes fra ' + (row.current_lagersted || 'ukjent'), css: 'audit-move' };
+        if (row.status === 'NEW_LOCATION') return { text: 'Ny kasse', css: 'audit-new' };
+        if (row.status === 'CONFIRMED') return { text: 'Bekreftet', css: 'audit-ok' };
+        if (row.status === 'MOVED') return { text: 'Flyttet', css: 'audit-ok' };
+        if (row.status === 'CREATED') return { text: 'Opprettet', css: 'audit-ok' };
+        if (row.status === 'ERROR') return { text: row.error || 'Feil', css: 'audit-error' };
+        return { text: row.status, css: '' };
+      }
+
+      function renderAuditRows(rows) {
+        const root = document.getElementById('auditResults');
+        const byCode = {};
+        (rows || (auditPreview && auditPreview.rows) || []).forEach(row => { byCode[row.kassekode] = row; });
+        if (!auditCodes.length) {
+          root.innerHTML = '<div class="hint">Ingen kasser lagt til.</div>';
+          return;
+        }
+        root.innerHTML = '<table class="audit-list"><thead><tr><th>Kasse</th><th>Status</th><th></th></tr></thead><tbody>' +
+          auditCodes.map((code, index) => {
+            const status = auditStatusLabel(byCode[code]);
+            return '<tr><td>' + escapeHtml(code) + '</td><td class="' + status.css + '">' +
+              escapeHtml(status.text) + '</td><td><button onclick="removeAuditCode(' + index + ')">Fjern</button></td></tr>';
+          }).join('') + '</tbody></table>';
+      }
+
+      function previewWarehouseAudit() {
+        const lagersted = document.getElementById('lagersted').value.trim();
+        const status = document.getElementById('auditStatus');
+        if (!lagersted || !auditCodes.length) {
+          status.textContent = 'Velg lagersted og legg til minst Ã©n kasse.';
+          return;
+        }
+        status.textContent = 'Kontrollerer ' + auditCodes.length + ' kasserâ€¦';
+        google.script.run
+          .withSuccessHandler(res => {
+            if (!res || !res.ok) {
+              status.textContent = (res && res.error) || 'Kontrollen feilet.';
+              return;
+            }
+            auditPreview = res;
+            renderAuditRows(res.rows || []);
+            status.textContent = 'Kontroll ferdig: ' + auditCodes.length + ' kasser.';
+            saveAuditDraft();
+          })
+          .withFailureHandler(err => { status.textContent = err && err.message ? err.message : String(err); })
+          .BB_LOC_previewWarehouseAudit(lagersted, auditCodes);
+      }
+
+      function confirmWarehouseAudit() {
+        const lagersted = document.getElementById('lagersted').value.trim();
+        const status = document.getElementById('auditStatus');
+        if (!lagersted || !auditCodes.length) {
+          status.textContent = 'Velg lagersted og legg til minst Ã©n kasse.';
+          return;
+        }
+        if (!window.confirm('Bekreft ' + auditCodes.length + ' kasser pÃ¥ Â«' + lagersted + 'Â»? Kassemapper flyttes i Drive.')) return;
+        status.textContent = 'Bekrefter og flytter kasserâ€¦';
+        google.script.run
+          .withSuccessHandler(res => {
+            if (!res) {
+              status.textContent = 'Ingen respons fra serveren.';
+              return;
+            }
+            const counts = res.counts || {};
+            status.textContent =
+              'Bekreftet: ' + (counts.CONFIRMED || 0) +
+              ' Â· Flyttet: ' + (counts.MOVED || 0) +
+              ' Â· Opprettet: ' + (counts.CREATED || 0) +
+              ' Â· Feil: ' + (counts.ERROR || 0);
+            const resultRows = (res.results || []).map(row => ({
+              kassekode: row.kassekode,
+              status: row.action || (row.ok ? 'CONFIRMED' : 'ERROR'),
+              error: row.error || ''
+            }));
+            renderAuditRows(resultRows);
+            if (res.ok) clearWarehouseAudit(true);
+          })
+          .withFailureHandler(err => { status.textContent = err && err.message ? err.message : String(err); })
+          .BB_LOC_confirmWarehouseAudit(lagersted, auditCodes);
+      }
+
+      function initLagerstedDropdown() {
+        const sel = document.getElementById('lagerstedSelect');
+        if (!sel) return;
+        sel.innerHTML = '<option value="">(laster lagerstederâ€¦)</option>';
+
+        google.script.run
+          .withSuccessHandler(res => {
+            if (!res || !res.ok) {
+              sel.innerHTML = '<option value="">(kunne ikke laste lagersteder)</option>';
+              return;
+            }
+            const folders = res.folders || [];
+            sel.innerHTML = '<option value="">(velg lagerstedâ€¦)</option>' +
+              folders.map(f => {
+                const name = String(f.folder_name || '').trim();
+                return '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + '</option>';
+              }).join('');
+          })
+          .withFailureHandler(err => {
+            sel.innerHTML = '<option value="">(feil ved lasting)</option>';
+          })
+          .BB_LOC_listLagerstedFolders();
+
+        sel.addEventListener('change', function () {
+          const v = String(sel.value || '').trim();
+          if (v) {
+            document.getElementById('lagersted').value = v;
+            auditPreview = null;
+            saveAuditDraft();
+          }
+        });
+      }
+
+      function loadLagerstedImages() {
+        const ls = document.getElementById('lagersted').value.trim();
+        const sort = document.getElementById('lagerSort').value;
+        const root = document.getElementById('lagerImages');
+        if (!ls) {
+          root.innerHTML = '<div class="hint">Velg et lagersted fÃ¸rst.</div>';
+          return;
+        }
+        root.innerHTML = '<div class="hint">Laster bilderâ€¦</div>';
+
+        google.script.run
+          .withSuccessHandler(res => {
+            if (!res || !res.ok) {
+              root.innerHTML = '<div class="hint">Kunne ikke hente bilder.' +
+                (res && res.error ? (' ' + escapeHtml(res.error)) : '') +
+                '</div>';
+              return;
+            }
+            const imgs = res.images || [];
+            if (!imgs.length) {
+              root.innerHTML = '<div class="hint">Ingen bilder funnet i Drive for dette lagerstedet' +
+                (res && res.note ? (' (' + escapeHtml(res.note) + ')') : '') +
+                '.</div>';
+              return;
+            }
+            root.innerHTML = imgs.map(img => {
+              const url = escapeHtml(img.image_url || '');
+              const thumb = escapeHtml(img.thumbnail_url || img.image_url || '');
+              const name = escapeHtml(img.image_name || '');
+              return (
+                '<div class="card">' +
+                  '<a href="' + url + '" target="_blank" rel="noopener">' +
+                    '<img src="' + thumb + '" alt="' + name + '">' +
+                  '</a>' +
+                  '<div class="meta">' +
+                    '<div>' + name + '</div>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('');
+          })
+          .withFailureHandler(err => {
+            const message = err && err.message ? err.message : String(err || 'Ukjent serverfeil');
+            root.innerHTML = '<div class="hint">Kunne ikke hente bilder. ' + escapeHtml(message) + '</div>';
+          })
+          .BB_LOC_listImagesForLagersted(ls, { sort: sort, limit: 120 });
+      }
+
+      function loadBoxFolderFiles() {
+        const k = document.getElementById('kassekode').value.trim();
+        const sort = document.getElementById('boxSort').value;
+        const root = document.getElementById('boxFiles');
+        if (!k) {
+          root.innerHTML = '<div class="hint">Skriv kassekode fÃ¸rst.</div>';
+          return;
+        }
+        root.innerHTML = '<div class="hint">Laster mappeinnholdâ€¦</div>';
+
+        google.script.run
+          .withSuccessHandler(res => {
+            if (!res || !res.ok) {
+              root.innerHTML = '<div class="hint">Kunne ikke hente mappeinnhold.</div>';
+              return;
+            }
+            const files = res.files || [];
+            if (!files.length) {
+              root.innerHTML = '<div class="hint">Ingen bilder i kassemappa ennÃ¥.</div>';
+              return;
+            }
+            root.innerHTML = files.map(f => {
+              const url = escapeHtml(f.file_url || '');
+              const thumb = escapeHtml(f.thumbnail_url || f.file_url || '');
+              const name = escapeHtml(f.file_name || '');
+              return (
+                '<div class="card">' +
+                  '<a href="' + url + '" target="_blank" rel="noopener">' +
+                    '<img src="' + thumb + '" alt="' + name + '">' +
+                  '</a>' +
+                  '<div class="meta">' +
+                    '<div>' + name + '</div>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('');
+          })
+          .withFailureHandler(err => {
+            root.innerHTML = '<div class="hint">Feil: ' + escapeHtml(String(err)) + '</div>';
+          })
+          .BB_LOC_listFilesInBoxFolder(k, { sort: sort, limit: 120, images_only: true });
+      }
+
+      function refresh() {
+        const k = document.getElementById('kassekode').value.trim();
+        if (!k) { setStatus('Skriv kassekode fÃ¸rst.'); return; }
+        setStatus('Lasterâ€¦');
+        google.script.run
+          .withSuccessHandler(res => {
+            if (!res || !res.ok) { setStatus((res && res.error) || 'Feil ved lasting.'); return; }
+            const loc = res.location || {};
+            document.getElementById('kassekode').value = loc.kassekode || k;
+            document.getElementById('lagersted').value = loc.lagersted || '';
+            document.getElementById('notes').value = loc.notes || '';
+            setFolderStatus(loc);
+            setCoverStatus(loc);
+            setStatus(res.exists ? 'Kassen er registrert (klar til Ã¥ endre).' : 'Ingen rad ennÃ¥ (klar til Ã¥ lagre).');
+          })
+          .withFailureHandler(err => setStatus(String(err)))
+          .BB_LOC_getLocation(k);
+      }
+
+      function setFolderStatus(loc) {
+        const el = document.getElementById('folder');
+        if (!el) return;
+        const url = (loc && loc.box_folder_url) ? String(loc.box_folder_url) : '';
+        if (!url) {
+          el.textContent = 'Bildemappe: ikke opprettet ennÃ¥.';
+          return;
+        }
+        el.innerHTML = 'Bildemappe: <a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">Ã¥pne i Drive</a>';
+      }
+
+      function setCoverStatus(loc) {
+        const el = document.getElementById('cover');
+        if (!el) return;
+        const url = (loc && loc.box_cover_image_url) ? String(loc.box_cover_image_url) : '';
+        const name = (loc && loc.box_cover_image_name) ? String(loc.box_cover_image_name) : '';
+        if (!url) {
+          el.textContent = 'Kassebilde: ikke funnet ennÃ¥.';
+          return;
+        }
+        el.innerHTML =
+          'Kassebilde: <a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">Ã¥pne</a>' +
+          (name ? (' (' + escapeHtml(name) + ')') : '');
+      }
+
+      function save() {
+        const k = document.getElementById('kassekode').value.trim();
+        if (!k) { setStatus('Skriv kassekode fÃ¸rst.'); return; }
+        const payload = {
+          kassekode: k,
+          lagersted: document.getElementById('lagersted').value.trim(),
+          notes: document.getElementById('notes').value.trim(),
+          ensure_box_folder: true,
+          ensure_box_cover_image: true
+        };
+        setStatus('Lagrerâ€¦');
+        google.script.run
+          .withSuccessHandler(res => {
+            if (!res || !res.ok) { setStatus((res && res.error) || 'Feil ved lagring.'); return; }
+            const saved = res.saved || {};
+            setFolderStatus(saved);
+            setCoverStatus(saved);
+            setStatus('Lagret.');
+          })
+          .withFailureHandler(err => setStatus(String(err)))
+          .BB_LOC_saveLocation(payload);
+      }
+
+      function loadImages() {
+        const k = document.getElementById('kassekode').value.trim();
+        if (!k) { setStatus('Skriv kassekode fÃ¸rst.'); return; }
+        setStatus('Henter bilderâ€¦');
+        google.script.run
+          .withSuccessHandler(res => {
+            if (!res || !res.ok) { setStatus((res && res.error) || 'Feil ved henting av bilder.'); return; }
+            setStatus('Fant ' + (res.images || []).length + ' bilder.');
+            renderImages(res.images || []);
+          })
+          .withFailureHandler(err => setStatus(String(err)))
+          .BB_LOC_findBoxImages(k, { limit: 24 });
+      }
+
+      function renderImages(images) {
+        const root = document.getElementById('images');
+        if (!images.length) {
+          root.innerHTML = '<div class=\"hint\">Ingen bilder funnet i BOX_IMAGES_INBOX for denne kassen.</div>';
+          return;
+        }
+        root.innerHTML = images.map(img => {
+          const url = escapeHtml(img.image_url || '');
+          const thumb = escapeHtml(img.thumbnail_url || img.image_url || '');
+          const name = escapeHtml(img.image_name || '');
+          const path = escapeHtml(img.folder_path || '');
+          const detected = escapeHtml(img.lagersted_detected || '');
+          return (
+            '<div class=\"card\">' +
+              '<a href=\"' + url + '\" target=\"_blank\" rel=\"noopener\">' +
+                '<img src=\"' + thumb + '\" alt=\"' + name + '\">' +
+              '</a>' +
+              '<div class=\"meta\">' +
+                '<div>' + name + '</div>' +
+                (detected ? '<div class=\"small\">' + detected + '</div>' : '') +
+                (path ? '<div class=\"small\">' + path + '</div>' : '') +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      (function init() {
+        const k = qs('kassekode') || qs('box') || qs('kasse');
+        if (k) document.getElementById('kassekode').value = k;
+        initLagerstedDropdown();
+        loadAuditDraft();
+        document.getElementById('auditCode').addEventListener('keydown', function(event) {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            addAuditCode();
+          }
+        });
+        if (k) refresh();
+      })();
+    </script>
+  </body>
+  </html>

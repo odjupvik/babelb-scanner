@@ -1,0 +1,1150 @@
+﻿<!doctype html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 12px;
+      background: #f7f7f7;
+      color: #222;
+    }
+
+    h1 {
+      font-size: 20px;
+      margin: 0 0 12px;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px #0002;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px;
+      margin: 4px 0 10px;
+    }
+
+    button {
+      padding: 10px 12px;
+      margin: 4px 4px 4px 0;
+      border: 0;
+      border-radius: 8px;
+      background: #222;
+      color: white;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #666;
+    }
+
+    button.good {
+      background: #087a08;
+    }
+
+    button.warn {
+      background: #b45f00;
+    }
+
+    button.danger {
+      background: #a33;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    video {
+      width: 100%;
+      max-height: 260px;
+      background: #111;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+
+    .scan-flash {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 180, 70, 0.32);
+      color: white;
+      font-size: 34px;
+      font-weight: bold;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      pointer-events: none;
+      text-shadow: 0 2px 8px #0008;
+    }
+
+    .scan-flash.show {
+      display: flex;
+      animation: scanFlashAnim 420ms ease-out;
+    }
+
+    @keyframes scanFlashAnim {
+      0%   { opacity: 0; }
+      20%  { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .small {
+      font-size: 13px;
+    }
+
+    .muted {
+      color: #777;
+    }
+
+    .ok {
+      color: #087a08;
+      font-weight: bold;
+    }
+
+    .bad {
+      color: #b00020;
+      font-weight: bold;
+    }
+
+    .warnText {
+      color: #b45f00;
+      font-weight: bold;
+    }
+
+    .status-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .status-sub {
+      color: #555;
+      margin-bottom: 10px;
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 4px 8px;
+      font-size: 14px;
+      margin: 2px 0;
+    }
+
+    .kv .k {
+      color: #777;
+    }
+
+    .kv .v {
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+
+    .pillrow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0 10px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #eee;
+      font-size: 13px;
+    }
+
+    .pill.okpill {
+      background: #e6f4e6;
+      color: #087a08;
+    }
+
+    .pill.badpill {
+      background: #fde8e8;
+      color: #b00020;
+    }
+
+    .pill.warnpill {
+      background: #fff0dc;
+      color: #9a4b00;
+    }
+
+    .actionPanel button {
+      width: 100%;
+      margin: 4px 0;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      background: #f1f1f1;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+  </style>
+  <script src="config.js"></script>
+  <script src="gas-runner.js"></script>
+</head>
+
+<body>
+  <h1>ðŸ“· Babel B â€” Scans Flow</h1>
+  <div id="scanFlash" class="scan-flash">âœ“ SCANNET</div>
+
+  <div class="card">
+    <h3>Arbeidsmodus</h3>
+
+    <label>Modus</label>
+    <select id="flowMode">
+      <option value="LOOKUP">LOOKUP â€” finn objekt/status</option>
+      <option value="INTAKE">INTAKE â€” registrering inn</option>
+      <option value="PHOTO">PHOTO â€” fotoarbeid</option>
+      <option value="METADATA">METADATA â€” metadataarbeid</option>
+      <option value="BOX">BOX â€” kassearbeid</option>
+      <option value="MOVE_BOX">MOVE_BOX â€” flytt kasse</option>
+      <option value="STOCKTAKE">STOCKTAKE â€” beholdningskontroll</option>
+      <option value="ORDER_PICK">ORDER_PICK â€” ordreplukk senere</option>
+    </select>
+
+    <div class="row">
+      <div>
+        <label>Scanner user</label>
+        <input id="scannerUser" placeholder="f.eks. Olav">
+      </div>
+
+      <div>
+        <label>Kassekode</label>
+        <input id="kassekode" placeholder="f.eks. BANA-017">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Kamera / strekkode</h3>
+
+    <video id="video" muted playsinline></video>
+
+    <button onclick="startCamera()">Start kamera</button>
+    <button class="secondary" onclick="stopCamera()">Stopp kamera</button>
+
+    <div id="cameraStatus" class="small muted">
+      Kamera ikke startet.
+    </div>
+
+    <div class="small muted">
+      Scanner ISBN/EAN/UPC/Code128/QR der nettleseren stÃ¸tter det. Ved treff kjÃ¸res statuskort automatisk.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Scan / identifikator</h3>
+
+    <label>Strekkode / ISBN / eksemplarID</label>
+    <input id="mainInput" placeholder="978..., ISBN10, BB-...-01">
+
+    <button onclick="runScansFlow()">SÃ¸k / hent statuskort</button>
+    <button class="secondary" onclick="clearInput()">TÃ¸m input</button>
+
+    <div class="small muted">
+      Bruk dette for ISBN13, ISBN10, barcode eller eksemplarID.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Manuell identifikasjon uten ISBN</h3>
+
+    <input id="authorsManual" placeholder="Forfatter">
+    <input id="titleManual" placeholder="Tittel">
+    <input id="yearManual" placeholder="Ã…r">
+
+    <button class="secondary" onclick="runManualScansFlow()">
+      SÃ¸k med forfatter/tittel/Ã¥r
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>Standardverdier for handlinger</h3>
+
+    <div class="row">
+      <div>
+        <label>Format</label>
+        <select id="format">
+          <option></option>
+          <option>Innbundet</option>
+          <option>Pocket</option>
+          <option>Storpocket</option>
+          <option>Heftet</option>
+          <option>LP</option>
+          <option>CD</option>
+          <option>MC</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Pris</label>
+        <input id="priceNok" placeholder="179">
+      </div>
+    </div>
+
+    <label>Tilstand</label>
+    <select id="condition">
+      <option></option>
+      <option>Pent brukt</option>
+      <option>Brukt</option>
+      <option>Ny</option>
+      <option>Slitt</option>
+    </select>
+
+    <label>Tilstandsnotat</label>
+    <input id="conditionNote">
+
+    <div class="row">
+      <div>
+        <label>Seller</label>
+        <input id="seller" value="BABELB">
+      </div>
+
+      <div>
+        <label>Pickup location</label>
+        <input id="pickupLocation" value="Askeladdveien 20">
+      </div>
+    </div>
+
+    <label>Pickup window</label>
+    <input id="pickupWindow" value="Etter avtale">
+  </div>
+
+  <div class="card">
+    <h3>Status</h3>
+    <div id="summary" class="muted">Ingen sÃ¸k ennÃ¥.</div>
+  </div>
+
+  <div class="card">
+    <h3>Statuskort</h3>
+    <div id="statusCard" class="muted">Ingen objekt valgt.</div>
+  </div>
+
+  <div class="card">
+    <h3>Mangler / advarsler</h3>
+    <div id="summaryDetails" class="muted">Ingen status ennÃ¥.</div>
+  </div>
+
+  <div class="card actionPanel">
+    <h3>Handlinger</h3>
+
+    <button id="btnRepair" class="warn" onclick="repairStatus()" disabled>
+      Reparer statusfelt
+    </button>
+
+    <button id="btnSetKasse" class="good" onclick="setKassekode()" disabled>
+      Sett kassekode
+    </button>
+
+    <button id="btnPhoto" class="good" onclick="openPhotoPanel()" disabled>
+      Start / fortsett foto
+    </button>
+
+    <button id="btnCopyRawRow" class="secondary" onclick="copyRawRow()" disabled>
+      Kopier RAW-radnummer
+    </button>
+
+    <button class="danger" onclick="clearAll()">
+      TÃ¸m skjerm
+    </button>
+
+    <div id="actionStatus" class="small muted"></div>
+  </div>
+
+  <div class="card" id="photoPanel" style="display:none">
+    <h3>Foto av bok</h3>
+
+    <div class="small muted">
+      RekkefÃ¸lge: forside â†’ bakside â†’ tittelside â†’ kolofon â†’ tekstprÃ¸ve.
+    </div>
+
+    <label>Bildetype</label>
+    <select id="photoSlot">
+      <option value="frontfull">1. Forside</option>
+      <option value="backfull">2. Bakside</option>
+      <option value="titlefull">3. Tittelside</option>
+      <option value="colophonfull">4. Kolofon</option>
+      <option value="textsamplefull">5. TekstprÃ¸ve</option>
+      <option value="spinefull">Rygg / spine</option>
+    </select>
+
+    <button class="good" onclick="captureBookPhoto()">
+      Ta og lagre bilde
+    </button>
+
+    <button class="secondary" onclick="finishBookPhoto()">
+      Marker foto ferdig
+    </button>
+
+    <div id="photoStatus" class="small muted">
+      Start kamera fÃ¸rst hvis bildet ikke vises.
+    </div>
+
+    <canvas id="photoCanvas" style="display:none"></canvas>
+  </div>
+
+  <div class="card">
+    <h3>Teknisk respons</h3>
+    <pre id="debugBox">Ingen respons ennÃ¥.</pre>
+  </div>
+
+<script>
+let currentResponse = null;
+let currentEventId = '';
+let currentActions = [];
+let currentRawRow = '';
+
+let stream = null;
+let detector = null;
+let audioCtx = null;
+
+let scanCandidate = '';
+let scanCandidateTs = 0;
+let scanCooldownUntil = 0;
+
+const SCAN_CONFIRM_WINDOW_MS = 1400;
+const SCAN_COOLDOWN_MS = 1300;
+
+function buildBasePayload() {
+  return {
+    flow_mode: document.getElementById('flowMode').value,
+    scanner_user: document.getElementById('scannerUser').value.trim(),
+    kassekode: document.getElementById('kassekode').value.trim(),
+
+    format: document.getElementById('format').value,
+    price_nok: document.getElementById('priceNok').value.trim(),
+    condition: document.getElementById('condition').value,
+    condition_note: document.getElementById('conditionNote').value.trim(),
+
+    seller: document.getElementById('seller').value.trim(),
+    pickup_location: document.getElementById('pickupLocation').value.trim(),
+    pickup_window: document.getElementById('pickupWindow').value.trim()
+  };
+}
+
+function runScansFlow() {
+  const raw = document.getElementById('mainInput').value.trim();
+
+  if (!raw) {
+    alert('Skriv ISBN / eksemplarID / barcode fÃ¸rst.');
+    return;
+  }
+
+  const payload = buildBasePayload();
+  payload.input = raw;
+  payload.raw = raw;
+  payload.barcode = raw;
+
+  callScansFlow(payload);
+}
+
+function runManualScansFlow() {
+  const authors = document.getElementById('authorsManual').value.trim();
+  const title = document.getElementById('titleManual').value.trim();
+  const year = document.getElementById('yearManual').value.trim();
+
+  if (!authors || !title || !year) {
+    alert('Fyll forfatter, tittel og Ã¥r.');
+    return;
+  }
+
+  const payload = buildBasePayload();
+  payload.authors_manual = authors;
+  payload.title_manual = title;
+  payload.year_manual = year;
+
+  callScansFlow(payload);
+}
+
+function callScansFlow(payload) {
+  setSummary('SÃ¸ker i RAW_v2 â€¦');
+  setActionStatus('');
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      handleScansFlowResponse(res);
+    })
+    .withFailureHandler(function(err) {
+      const msg = err && err.message ? err.message : String(err);
+      setSummary('Feil.');
+      setActionStatus(msg);
+      document.getElementById('debugBox').textContent = msg;
+    })
+    .SF_receiveInput(payload);
+}
+
+function handleScansFlowResponse(res) {
+  currentResponse = res;
+  currentEventId = res.event_id || '';
+  currentActions = res.action_suggestions || [];
+  currentRawRow = '';
+
+  if (res.status_card && res.status_card.row_number) {
+    currentRawRow = String(res.status_card.row_number);
+  }
+
+  renderStatusCard(res.status_card || {});
+  renderStatusSummary(res.status_summary || {});
+  renderActionButtons(currentActions);
+
+  const status = res.resolution ? res.resolution.status : '';
+  const count = res.resolution ? res.resolution.count : 0;
+  const primary = res.status_card ? res.status_card.primary_next_action : '';
+
+  setSummary(
+    'Event: ' + currentEventId +
+    ' Â· Status: ' + status +
+    ' Â· Treff: ' + count +
+    ' Â· Neste: ' + (primary || '')
+  );
+
+  document.getElementById('debugBox').textContent = JSON.stringify(res, null, 2);
+}
+
+function renderStatusCard(card) {
+  const el = document.getElementById('statusCard');
+
+  if (!card || !card.found) {
+    el.innerHTML = [
+      '<div class="bad">Ikke entydig treff</div>',
+      '<div class="small muted">' + esc(card.summary || '') + '</div>',
+      kv('Status', card.resolved_status || ''),
+      kv('Neste', card.primary_next_action || '')
+    ].join('');
+
+    return;
+  }
+
+  el.innerHTML = [
+    '<div class="status-title">' + esc(card.title || '(uten tittel)') + '</div>',
+    '<div class="status-sub">' +
+      esc(card.authors || '') +
+      (card.year ? ' Â· ' + esc(card.year) : '') +
+      (card.publisher ? ' Â· ' + esc(card.publisher) : '') +
+    '</div>',
+
+    kv('EksemplarID', card.eksemplarid || ''),
+    kv('RAW-rad', card.row_number || ''),
+    kv('ISBN13', card.isbn13 || ''),
+    kv('ISBN10', card.isbn10 || ''),
+    kv('Kasse', card.kassekode || 'MANGLER'),
+    kv('Lagerstatus', card.stock_status || 'MANGLER'),
+    kv('Format', card.format || ''),
+    kv('Pris', card.price_nok || ''),
+    kv('Tilstand', card.condition || ''),
+    kv('Foto', card.photo_status || ''),
+    kv('Metadata', card.metadata_status || ''),
+    kv('ok_for_foto', card.ok_for_foto || ''),
+    kv('Neste', card.primary_next_action || '')
+  ].join('');
+}
+
+function kv(k, v) {
+  return '<div class="kv"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div></div>';
+}
+
+function renderStatusSummary(summary) {
+  const el = document.getElementById('summaryDetails');
+
+  const ready = summary.ready || [];
+  const missing = summary.missing || [];
+  const warnings = summary.warnings || [];
+
+  let html = '';
+
+  html += '<div class="small muted">Klar</div>';
+  html += '<div class="pillrow">';
+  html += ready.length
+    ? ready.map(function(x) { return '<span class="pill okpill">' + esc(x) + '</span>'; }).join('')
+    : '<span class="muted">Ingen</span>';
+  html += '</div>';
+
+  html += '<div class="small muted">Mangler</div>';
+  html += '<div class="pillrow">';
+  html += missing.length
+    ? missing.map(function(x) { return '<span class="pill badpill">' + esc(x) + '</span>'; }).join('')
+    : '<span class="ok">Ingen kritiske mangler</span>';
+  html += '</div>';
+
+  html += '<div class="small muted">Advarsler</div>';
+  html += '<div class="pillrow">';
+  html += warnings.length
+    ? warnings.map(function(x) { return '<span class="pill warnpill">' + esc(x) + '</span>'; }).join('')
+    : '<span class="ok">Ingen advarsler</span>';
+  html += '</div>';
+
+  el.innerHTML = html;
+}
+
+function renderActionButtons(actions) {
+  actions = actions || [];
+
+  setButtonDisabled_(
+    'btnRepair',
+    actions.indexOf('REPAIR_STATUS_FIELDS') === -1 || !currentEventId
+  );
+
+  setButtonDisabled_(
+    'btnSetKasse',
+    actions.indexOf('SET_KASSEKODE') === -1 || !currentEventId
+  );
+
+  setButtonDisabled_(
+    'btnAddInbox',
+    actions.indexOf('ADD_TO_SCANS_INBOX') === -1 || !currentEventId
+  );
+
+  // Foto skal kunne startes sÃ¥ snart vi har Ã©n entydig RAW_v2-rad.
+  // Vi krever ikke at action_suggestions eksplisitt inneholder OPEN_PHOTO_TASK.
+  setButtonDisabled_(
+    'btnPhoto',
+    !(currentEventId && currentRawRow)
+  );
+
+  setButtonDisabled_(
+    'btnCopyRawRow',
+    !currentRawRow
+  );
+
+  setActionStatus(
+    actions.length
+      ? 'Forslag: ' + actions.join(', ')
+      : 'Ingen foreslÃ¥tte handlinger.'
+  );
+}
+
+function setButtonDisabled_(id, disabled) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.disabled = !!disabled;
+}
+
+function repairStatus() {
+  if (!currentEventId) return;
+
+  setActionStatus('Reparerer statusfelt â€¦');
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      setActionStatus(res.result || 'Statusfelt reparert.');
+      document.getElementById('debugBox').textContent = JSON.stringify(res, null, 2);
+    })
+    .withFailureHandler(showActionError)
+    .SF_actionRepairStatusFields(currentEventId);
+}
+
+function setKassekode() {
+  if (!currentEventId) return;
+
+  const kassekode = document.getElementById('kassekode').value.trim();
+
+  if (!kassekode) {
+    alert('Skriv kassekode fÃ¸rst.');
+    return;
+  }
+
+  setActionStatus('Setter kassekode â€¦');
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      setActionStatus(res.result || 'Kassekode satt.');
+      document.getElementById('debugBox').textContent = JSON.stringify(res, null, 2);
+    })
+    .withFailureHandler(showActionError)
+    .SF_actionSetKassekode(currentEventId, kassekode);
+}
+
+function addToScansInbox() {
+  if (!currentEventId) return;
+
+  const options = buildBasePayload();
+
+  setActionStatus('Sender til SCANS_INBOX â€¦');
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      setActionStatus(res.result || 'Sendt til SCANS_INBOX.');
+      document.getElementById('debugBox').textContent = JSON.stringify(res, null, 2);
+    })
+    .withFailureHandler(showActionError)
+    .SF_actionAddToScansInbox(currentEventId, options);
+}
+
+function showActionError(err) {
+  const msg = err && err.message ? err.message : String(err);
+  setActionStatus(msg);
+}
+
+function copyRawRow() {
+  if (!currentRawRow) return;
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(currentRawRow)
+      .then(function() {
+        setActionStatus('RAW-rad kopiert: ' + currentRawRow);
+      })
+      .catch(function() {
+        setActionStatus('RAW-rad: ' + currentRawRow);
+      });
+  } else {
+    setActionStatus('RAW-rad: ' + currentRawRow);
+  }
+}
+
+function clearInput() {
+  document.getElementById('mainInput').value = '';
+}
+
+function clearAll() {
+  currentResponse = null;
+  currentEventId = '';
+  currentActions = [];
+  currentRawRow = '';
+
+  document.getElementById('mainInput').value = '';
+  document.getElementById('authorsManual').value = '';
+  document.getElementById('titleManual').value = '';
+  document.getElementById('yearManual').value = '';
+
+  document.getElementById('statusCard').innerHTML = 'Ingen objekt valgt.';
+  document.getElementById('summaryDetails').innerHTML = 'Ingen status ennÃ¥.';
+  document.getElementById('debugBox').textContent = 'Ingen respons ennÃ¥.';
+
+  renderActionButtons([]);
+  setSummary('TÃ¸mt.');
+  setActionStatus('');
+}
+
+function setSummary(txt) {
+  document.getElementById('summary').textContent = txt;
+}
+
+function setActionStatus(txt) {
+  document.getElementById('actionStatus').textContent = txt || '';
+}
+
+/** =========================
+ *  Kamera / barcode-scanning
+ *  ========================= */
+
+async function startCamera() {
+  try {
+    if (!('BarcodeDetector' in window)) {
+      document.getElementById('cameraStatus').textContent =
+        'BarcodeDetector stÃ¸ttes ikke i denne nettleseren.';
+      alert('BarcodeDetector stÃ¸ttes ikke i denne nettleseren.');
+      return;
+    }
+
+    const desiredFormats = [
+      'ean_13',
+      'ean_8',
+      'upc_a',
+      'upc_e',
+      'code_128',
+      'qr_code'
+    ];
+
+    let formats = desiredFormats;
+
+    if (BarcodeDetector.getSupportedFormats) {
+      const supported = await BarcodeDetector.getSupportedFormats();
+      formats = desiredFormats.filter(function(f) {
+        return supported.indexOf(f) !== -1;
+      });
+
+      if (!formats.length) {
+        formats = undefined;
+      }
+    }
+
+    detector = formats
+      ? new BarcodeDetector({ formats: formats })
+      : new BarcodeDetector();
+
+    initScanSound();
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: { ideal: 'environment' }
+      },
+      audio: false
+    });
+
+    const video = document.getElementById('video');
+    video.srcObject = stream;
+    await video.play();
+
+    document.getElementById('cameraStatus').textContent =
+      'Kamera aktivt. Hold strekkoden rolig i bildet.';
+
+    scanLoop();
+
+  } catch (err) {
+    document.getElementById('cameraStatus').textContent =
+      err && err.message ? err.message : String(err);
+  }
+}
+
+function stopCamera() {
+  if (stream) {
+    stream.getTracks().forEach(function(t) {
+      t.stop();
+    });
+
+    stream = null;
+  }
+
+  document.getElementById('cameraStatus').textContent = 'Kamera stoppet.';
+}
+
+async function scanLoop() {
+  if (!stream || !detector) return;
+
+  const video = document.getElementById('video');
+
+  try {
+    const codes = await detector.detect(video);
+
+    if (codes && codes.length) {
+      const raw = String(codes[0].rawValue || '').trim();
+
+      if (raw) {
+        handleBarcodeDetected(raw);
+      }
+    }
+  } catch (e) {
+    // Ignorer enkeltfeil i lÃ¸kken.
+  }
+
+  requestAnimationFrame(scanLoop);
+}
+
+function handleBarcodeDetected(rawCode) {
+  const now = Date.now();
+  const raw = String(rawCode || '').trim();
+
+  if (!raw) return;
+  if (now < scanCooldownUntil) return;
+
+  const normalized = normalizeScannedCode(raw);
+
+  if (!isAcceptableScansFlowCode(raw, normalized)) {
+    document.getElementById('cameraStatus').textContent =
+      'Avvist uklar kode: ' + raw;
+    return;
+  }
+
+  // Krev samme kode to ganger innen kort tid.
+  // Dette reduserer feilscanning uten Ã¥ gjÃ¸re UI tregt.
+  if (
+    normalized !== scanCandidate ||
+    now - scanCandidateTs > SCAN_CONFIRM_WINDOW_MS
+  ) {
+    scanCandidate = normalized;
+    scanCandidateTs = now;
+
+    document.getElementById('cameraStatus').textContent =
+      'Leser: ' + raw + ' â€“ hold stille';
+
+    return;
+  }
+
+  scanCandidate = '';
+  scanCandidateTs = 0;
+  scanCooldownUntil = now + SCAN_COOLDOWN_MS;
+
+  document.getElementById('mainInput').value = raw;
+
+  scanFeedback(raw);
+
+  document.getElementById('cameraStatus').textContent =
+    'Scannet: ' + raw;
+
+  runScansFlow();
+}
+
+function normalizeScannedCode(v) {
+  return String(v || '')
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, '');
+}
+
+function isAcceptableScansFlowCode(raw, normalized) {
+  const rawText = String(raw || '').trim();
+  const code = String(normalized || '').trim().toUpperCase();
+
+  if (!code) return false;
+
+  // Intern Babel B-ID.
+  if (/^BB-[A-Z0-9Ã†Ã˜Ã…_-]+-\d{2}$/i.test(rawText)) return true;
+  if (/^BB-[A-Z0-9Ã†Ã˜Ã…_-]+-\d{2}$/i.test(code)) return true;
+
+  // ISBN10.
+  if (isValidIsbn10(code)) return true;
+
+  // EAN13/ISBN13/UPC/EAN8 og andre relevante strekkoder.
+  // Vi aksepterer 8â€“14 siffer fordi Scans_Flow kan bruke barcode
+  // ogsÃ¥ for musikk/generiske objekter.
+  if (/^\d{8,14}$/.test(code)) return true;
+
+  return false;
+}
+
+function isValidIsbn10(code) {
+  code = String(code || '').toUpperCase();
+
+  if (!/^\d{9}[\dX]$/.test(code)) return false;
+
+  let sum = 0;
+
+  for (let i = 0; i < 10; i++) {
+    const c = code[i];
+    const v = c === 'X' ? 10 : Number(c);
+    sum += v * (10 - i);
+  }
+
+  return sum % 11 === 0;
+}
+
+function initScanSound() {
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  } catch (e) {
+    audioCtx = null;
+  }
+}
+
+function playScanSound() {
+  try {
+    if (!audioCtx) return;
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.value = 880;
+
+    gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.15);
+  } catch (e) {}
+}
+
+function showScanFlash(text) {
+  const el = document.getElementById('scanFlash');
+  if (!el) return;
+
+  el.textContent = text || 'âœ“ SCANNET';
+  el.classList.remove('show');
+
+  // Tving restart av animasjonen.
+  void el.offsetWidth;
+
+  el.classList.add('show');
+
+  setTimeout(function() {
+    el.classList.remove('show');
+  }, 450);
+}
+
+function scanFeedback(raw) {
+  playScanSound();
+  showScanFlash('âœ“ ' + raw);
+}
+
+/** =========================
+ *  Bokfoto
+ *  ========================= */
+
+function openPhotoPanel() {
+  if (!currentEventId || !currentRawRow) {
+    alert('SÃ¸k opp Ã©n bestemt RAW-rad fÃ¸rst.');
+    return;
+  }
+
+  const panel = document.getElementById('photoPanel');
+  panel.style.display = 'block';
+
+  document.getElementById('photoStatus').textContent =
+    'Klar for foto. Start kamera hvis det ikke allerede er aktivt.';
+
+  const card = currentResponse && currentResponse.status_card
+    ? currentResponse.status_card
+    : {};
+
+  const next = guessNextPhotoSlot(card);
+  if (next) {
+    document.getElementById('photoSlot').value = next;
+  }
+}
+
+
+function guessNextPhotoSlot(card) {
+  card = card || {};
+
+  const order = [
+    'frontfull',
+    'backfull',
+    'titlefull',
+    'colophonfull',
+    'textsamplefull'
+  ];
+
+  for (let i = 0; i < order.length; i++) {
+    if (!card[order[i]]) return order[i];
+  }
+
+  return 'spinefull';
+}
+
+
+function captureBookPhoto() {
+  if (!currentEventId) {
+    alert('Mangler event. SÃ¸k opp boka fÃ¸rst.');
+    return;
+  }
+
+  const video = document.getElementById('video');
+  if (!video || !video.videoWidth || !video.videoHeight) {
+    alert('Kamera er ikke klart. Trykk Start kamera fÃ¸rst.');
+    return;
+  }
+
+  const slot = document.getElementById('photoSlot').value;
+  const canvas = document.getElementById('photoCanvas');
+
+  const maxDim = 1800;
+  const srcW = video.videoWidth;
+  const srcH = video.videoHeight;
+
+  let w = srcW;
+  let h = srcH;
+
+  if (Math.max(w, h) > maxDim) {
+    const scale = maxDim / Math.max(w, h);
+    w = Math.round(w * scale);
+    h = Math.round(h * scale);
+  }
+
+  canvas.width = w;
+  canvas.height = h;
+
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0, w, h);
+
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+
+  document.getElementById('photoStatus').textContent =
+    'Lagrer ' + slot + ' â€¦';
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      document.getElementById('photoStatus').textContent =
+        res.result || 'Bilde lagret.';
+
+      document.getElementById('debugBox').textContent =
+        JSON.stringify(res, null, 2);
+
+      if (res.next_slot) {
+        document.getElementById('photoSlot').value = res.next_slot;
+      }
+
+      if (res.done) {
+        document.getElementById('photoStatus').textContent =
+          'Alle obligatoriske bokfoto er lagret. photo_status=DONE.';
+      }
+    })
+    .withFailureHandler(function(err) {
+      const msg = err && err.message ? err.message : String(err);
+      document.getElementById('photoStatus').textContent = msg;
+      document.getElementById('debugBox').textContent = msg;
+    })
+    .SF_actionSaveBookPhoto(currentEventId, slot, dataUrl, {});
+}
+
+function finishBookPhoto() {
+  if (!currentEventId) {
+    alert('Mangler event. SÃ¸k opp boka fÃ¸rst.');
+    return;
+  }
+
+  document.getElementById('photoStatus').textContent =
+    'Kontrollerer foto og markerer ferdig â€¦';
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      document.getElementById('photoStatus').textContent =
+        res.result || 'Foto ferdig.';
+
+      document.getElementById('debugBox').textContent =
+        JSON.stringify(res, null, 2);
+    })
+    .withFailureHandler(function(err) {
+      const msg = err && err.message ? err.message : String(err);
+      document.getElementById('photoStatus').textContent = msg;
+      document.getElementById('debugBox').textContent = msg;
+    })
+    .SF_actionFinishBookPhoto(currentEventId);
+}
+
+function esc(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+renderActionButtons([]);
+</script>
+</body>
+</html>

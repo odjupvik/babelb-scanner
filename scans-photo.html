@@ -1,0 +1,2484 @@
+﻿
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>BABELB - Registrering</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+    <style>
+      html { font-size: 18px; }
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        margin: 0;
+        padding: 1rem;
+        background: #fafafa;
+        line-height: 1.4;
+        color: #111;
+      }
+  
+      h2 {
+        font-size: 1.8rem;
+        margin: 0.5rem 0 0.7rem 0;
+      }
+  
+      .tabs {
+        display: flex;
+        gap: 0.6rem;
+        margin: 0.4rem 0 1rem 0;
+      }
+  
+      .tab-btn {
+        flex: 1;
+        padding: 0.9rem;
+        font-size: 1.05rem;
+        font-weight: 800;
+        border-radius: 10px;
+        border: 2px solid #111;
+        background: #fff;
+        color: #111;
+      }
+  
+      .tab-btn.active {
+        background: #111;
+        color: #fff;
+      }
+  
+      .section {
+        display: none;
+      }
+  
+      .section.active {
+        display: block;
+      }
+  
+      label {
+        display: block;
+        font-size: 1.2rem;
+        margin-top: 1rem;
+        font-weight: 800;
+      }
+  
+      input, select, textarea {
+        width: 100%;
+        padding: 1rem;
+        margin-top: 0.4rem;
+        font-size: 1.15rem;
+        border-radius: 8px;
+        border: 2px solid #bbb;
+        box-sizing: border-box;
+      }
+  
+      textarea {
+        min-height: 10rem;
+      }
+  
+      #cameraWrapper {
+        width: 100%;
+        margin-bottom: 0.5rem;
+        position: relative;
+      }
+  
+      #video {
+        width: 100%;
+        height: 34vh;
+        background: #000;
+        object-fit: contain;
+        border-radius: 10px;
+      }
+  
+      #scanOverlay {
+        position: absolute;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        background: rgba(22, 163, 74, 0.88);
+        color: #fff;
+        border-radius: 10px;
+        text-align: center;
+        z-index: 10;
+        font-weight: 900;
+        pointer-events: none;
+      }
+  
+      #scanOverlay.show {
+        display: flex;
+      }
+  
+      #scanOverlay .big {
+        font-size: 2.2rem;
+        line-height: 1.1;
+      }
+  
+      #scanOverlay .small {
+        font-size: 1.3rem;
+        margin-top: 0.5rem;
+      }
+  
+      .camera-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin: 0.2rem 0 0.8rem 0;
+      }
+  
+      .task-badge-btn {
+        position: relative;
+        padding: 0.7rem 1rem;
+        font-size: 1rem;
+        font-weight: 800;
+        border-radius: 10px;
+        border: 2px solid #111;
+        background: #fff;
+      }
+  
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.5rem;
+        height: 1.5rem;
+        padding: 0 0.4rem;
+        border-radius: 999px;
+        background: #c1121f;
+        color: #fff;
+        font-size: 0.9rem;
+        font-weight: 900;
+        margin-left: 0.4rem;
+      }
+  
+      button {
+        padding: 1rem;
+        font-size: 1.15rem;
+        border-radius: 10px;
+        border: none;
+      }
+  
+      .format-row,
+      .row-actions,
+      .worker-actions {
+        display: flex;
+        gap: 0.6rem;
+        margin-top: 0.8rem;
+      }
+  
+      .fmt-btn,
+      .row-actions button,
+      .worker-actions button {
+        flex: 1;
+      }
+  
+      .fmt-btn {
+        color: #fff;
+        font-size: 1.25rem;
+        padding: 1rem;
+        border-radius: 12px;
+        font-weight: 800;
+      }
+  
+      .fmt-pocket { background: #2563eb; }
+      .fmt-hard { background: #16a34a; }
+      .fmt-active { outline: 4px solid #000; }
+  
+      .row-inline {
+        display: flex;
+        gap: 0.6rem;
+        margin-top: 0.4rem;
+        align-items: stretch;
+      }
+  
+      .row-inline input {
+        flex: 1;
+      }
+  
+      .row-inline button {
+        width: 4.5rem;
+        font-size: 1rem;
+        font-weight: 800;
+        border-radius: 8px;
+        background: #111;
+        color: #fff;
+      }
+  
+      #status {
+        margin-top: 1rem;
+        font-size: 1.3rem;
+        font-weight: 900;
+      }
+  
+      #log {
+        margin-top: 1rem;
+        font-size: 1rem;
+        max-height: 28vh;
+        overflow-y: auto;
+      }
+  
+      .scan-row {
+        border-bottom: 2px solid #ddd;
+        padding: 0.6rem 0;
+      }
+  
+      .task-summary {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.6rem;
+        margin-top: 0.8rem;
+      }
+  
+      .task-card {
+        border: 2px solid #ddd;
+        border-radius: 10px;
+        padding: 0.8rem 0.9rem;
+        background: #fff;
+      }
+  
+      .task-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.8rem;
+      }
+  
+      .task-preview-list {
+        margin-top: 0.8rem;
+        display: grid;
+        gap: 0.4rem;
+      }
+  
+      .task-preview-item {
+        width: 100%;
+        text-align: left;
+        padding: 0.7rem 0.8rem;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background: #fff;
+        color: #111;
+      }
+  
+      .task-preview-item.active {
+        border: 2px solid #111;
+        background: #f3f3f3;
+      }
+  
+      .task-card button {
+        padding: 0.7rem 0.9rem;
+        font-size: 1rem;
+        font-weight: 800;
+      }
+  
+      .muted {
+        color: #666;
+        font-size: 0.95rem;
+      }
+  
+      .hidden {
+        display: none !important;
+      }
+  
+      .worker-panel {
+        border: 2px solid #ddd;
+        border-radius: 10px;
+        background: #fff;
+        padding: 0.9rem;
+        margin-top: 1rem;
+      }
+      .next-task-line {
+        border: 2px solid #111;
+        border-radius: 10px;
+        background: #fff7cc;
+        padding: 0.75rem 0.9rem;
+        margin-bottom: 0.8rem;
+      }
+  
+      .next-task-label {
+        font-size: 0.85rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        margin-bottom: 0.25rem;
+      }
+  
+      .next-task-title {
+        font-size: 1.05rem;
+        font-weight: 900;
+      }
+  
+      .next-task-meta {
+        margin-top: 0.2rem;
+        font-size: 0.9rem;
+        color: #555;
+      }
+  
+      .worker-title {
+        font-size: 1.15rem;
+        font-weight: 900;
+        margin-bottom: 0.5rem;
+      }
+  
+      .worker-meta {
+        font-size: 0.95rem;
+        color: #555;
+        margin-bottom: 0.7rem;
+      }
+      .film-task-identity {
+        border: 2px solid #333;
+        border-radius: 10px;
+        padding: 0.7rem 0.8rem;
+        margin-top: 0.5rem;
+        background: #f7f8fa;
+        color: #111;
+      }
+      .film-task-identity .label {
+        font-size: 0.8rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+      .film-task-identity .barcode {
+        font-size: 1.3rem;
+        font-weight: 900;
+        letter-spacing: 0.03em;
+        overflow-wrap: anywhere;
+      }
+  
+      .counter {
+        font-weight: 900;
+        margin-bottom: 0.6rem;
+      }
+  
+      .mini {
+        font-size: 0.9rem;
+        color: #666;
+      }
+  
+      .image-preview-list {
+        margin-top: 0.8rem;
+        display: grid;
+        gap: 0.6rem;
+      }
+  
+      .image-preview-item {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 0.5rem;
+        background: #fafafa;
+      }
+  
+      .image-preview-item img {
+        width: 100%;
+        max-height: 200px;
+        object-fit: contain;
+        border-radius: 6px;
+        background: #fff;
+      }
+  
+      .pill {
+        display: inline-block;
+        padding: 0.2rem 0.5rem;
+        border-radius: 999px;
+        background: #eee;
+        font-size: 0.85rem;
+        font-weight: 800;
+      }
+  
+      .danger {
+        background: #c1121f;
+        color: #fff;
+      }
+  
+      .success {
+        background: #198754;
+        color: #fff;
+      }
+  
+      .photo-capture-ready {
+        background: #16a34a !important;
+        color: #fff !important;
+        font-weight: 900;
+      }
+  
+      .photo-capture-busy {
+        background: #777 !important;
+        color: #fff !important;
+        font-weight: 900;
+      }
+  
+      .photo-capture-off {
+        background: #ddd !important;
+        color: #555 !important;
+        font-weight: 900;
+      }
+  
+      .worker-queue {
+        margin-top: 1rem;
+        padding-top: 0.8rem;
+        border-top: 2px solid #eee;
+      }
+  
+      .worker-queue-title {
+        font-size: 1rem;
+        font-weight: 900;
+        margin-bottom: 0.6rem;
+      }
+    </style>
+    <script src="config.js"></script>
+  <script src="gas-runner.js"></script>
+</head>
+  <body>
+    <div id="cameraWrapper">
+      <video id="video" playsinline muted></video>
+      <div id="scanOverlay" aria-live="polite">
+        <div class="big">âœ“ SCAN MOTTATT</div>
+        <div class="small">SCAN NESTE</div>
+      </div>
+    </div>
+  
+    <div class="camera-actions">
+      <button type="button" id="taskBadgeBtn" class="task-badge-btn">
+        Oppgaver <span id="taskBadge" class="badge">0</span>
+      </button>
+    </div>
+  
+   <h2 id="pageTitle">BABELB - Fotooppgaver</h2>
+  
+    <div class="tabs">
+      <button type="button" id="tabTasksBtn" class="tab-btn active">Fotooppgaver</button>
+    </div>
+  
+    <!-- BOKREGISTRERING -->
+    <section id="sectionRegister" class="section" style="display:none;">
+      <div >
+        <label>
+          Type
+          <select id="itemType">
+            <option value="BOOK" selected>Bok</option>
+          </select>
+        </label>
+      </div>
+
+      <label>
+        Session / kasse
+        <input id="sessionName" placeholder="f.eks. K997_2025-11-27">
+      </label>
+  
+      <label>
+        Kassekode
+        <input id="kassekode" placeholder="f.eks. 997">
+      </label>
+  
+      <label>Format (standard for denne Ã¸kten)</label>
+      <div class="format-row" id="bookFormatRow" >
+        <button type="button" id="btnPocket" class="fmt-btn fmt-pocket fmt-active">Pocket</button>
+        <button type="button" id="btnHardback" class="fmt-btn fmt-hard">Innbundet</button>
+      </div>
+  
+      <div class="format-row" id="musicFormatRow" style="display:none;">
+        <button type="button" id="btnLP" class="fmt-btn fmt-pocket fmt-active">LP</button>
+        <button type="button" id="btnCD" class="fmt-btn fmt-hard">CD</button>
+        <button type="button" id="btnMC" class="fmt-btn fmt-hard">MC</button>
+      </div>
+
+      <div class="format-row" id="filmFormatRow" style="display:none;">
+        <button type="button" id="btnDVD" class="fmt-btn fmt-pocket fmt-active">DVD</button>
+        <button type="button" id="btnBluRay" class="fmt-btn fmt-hard">Blu-ray</button>
+        <button type="button" id="btnVHS" class="fmt-btn fmt-hard">VHS</button>
+      </div>
+
+      <div class="format-row" id="filmFormatRow2" style="display:none;">
+        <button type="button" id="btnUHD4K" class="fmt-btn fmt-pocket">4K</button>
+        <button type="button" id="btnLaserDisc" class="fmt-btn fmt-hard">LaserDisc</button>
+        <button type="button" id="btnFilmOther" class="fmt-btn fmt-hard">Annet</button>
+      </div>
+  
+      <input type="hidden" id="format" value="">
+  
+      <label>
+        Condition note
+        <input id="conditionNote" placeholder="">
+      </label>
+  
+      <label>
+        Pris (NOK)
+        <div class="row-inline">
+          <input id="price" inputmode="numeric" value="149">
+          <button type="button" id="btnMinus10">âˆ’10</button>
+          <button type="button" id="btnPlus10">+10</button>
+        </div>
+      </label>
+  
+      <label>
+        Strekkode (manuelt, hvis nÃ¸dvendig)
+        <input id="isbn10Manual" placeholder="">
+      </label>
+  
+      <button type="button" id="saveManualIsbn10Btn">
+        Registrer bok med ISBN-10
+      </button>
+
+      <label>
+        Scanner user
+        <input id="scannerUser" placeholder="f.eks. Olav">
+      </label>
+  
+      <div class="row-actions" id="scanCameraControls">
+        <button id="startBtn">Start kamera</button>
+        <button id="stopBtn" disabled>Stopp</button>
+      </div>
+  
+      <div id="status">Klar.</div>
+      <div id="log"></div>
+    </section>
+  
+    <!-- OPPGAVER -->
+    <section id="sectionTasks" class="section active">
+      <div class="task-summary" id="taskSummary"></div>
+  
+      <div id="workerPanel" class="worker-panel hidden">
+        <div class="worker-title" id="workerTitle">Oppgave</div>
+        <div class="counter" id="workerCounter"></div>
+        <div class="worker-meta" id="workerMeta"></div>
+  
+        <div id="workerBusy" class="mini hidden" style="margin-bottom:0.8rem; font-weight:800;">
+          Arbeider â€¦
+        </div>
+  
+        <!-- FOTO -->
+        <div id="workerPhoto" class="hidden">
+          <div class="mini" id="photoSlotHint">Bildespor: frontfull â†’ backfull â†’ titlefull â†’ colophonfull â†’ textsamplefull</div>
+          <div class="mini" id="photoCountInfo" style="margin-top:0.4rem;">0 / 5 bilder</div>
+  
+          <div class="worker-actions">
+            <select id="photoCameraSelect" aria-label="Velg kamera">
+              <option value="">Automatisk bak-kamera</option>
+            </select>
+            <button type="button" id="startPhotoCameraBtn">Start kamera</button>
+            <button type="button" id="stopPhotoCameraBtn">Stopp kamera</button>
+          </div>
+  
+          <div class="worker-actions">
+            <button type="button" id="capturePhotoBtn">Ta bilde</button>
+            <button type="button" id="nextPhotoBtn">Neste bok</button>
+            <button type="button" id="skipPhotoBtn">Hopp over</button>
+            <button type="button" id="finishPhotoBtn">Avslutt</button>
+          </div>
+  
+          <div id="photoPreviewList" class="image-preview-list"></div>
+        </div>
+  
+        <!-- METADATA -->
+        <div id="workerMetadata" class="hidden">
+          <label>Forfatter</label>
+          <input id="metaAuthorsInput">
+  
+          <label>Tittel</label>
+          <input id="metaTitleInput">
+  
+          <label>Ã…r</label>
+          <input id="metaYearInput" inputmode="numeric">
+  
+          <div class="worker-actions">
+            <button type="button" id="saveMetaNextBtn">Lagre og neste</button>
+            <button type="button" id="finishMetaBtn">Avslutt oppgaven</button>
+          </div>
+        </div>
+  
+        <!-- PRIS -->
+        <div id="workerPrice" class="hidden">
+          <label>Pris (NOK)</label>
+          <input id="taskPriceInput" inputmode="numeric">
+  
+          <div class="worker-actions">
+            <button type="button" id="savePriceNextBtn">Lagre og neste</button>
+            <button type="button" id="finishPriceBtn">Avslutt oppgaven</button>
+          </div>
+        </div>
+  
+        <!-- KONTROLL -->
+        <div id="workerControl" class="hidden">
+          <label>Introkort</label>
+          <textarea id="controlIntroText"></textarea>
+  
+          <label>Forfatterintro</label>
+          <textarea id="controlAuthorText"></textarea>
+  
+          <div class="worker-actions">
+            <button type="button" id="saveControlNextBtn">Lagre og neste</button>
+            <button type="button" id="approveControlNextBtn">Godkjenn og neste</button>
+            <button type="button" id="finishControlBtn">Avslutt oppgaven</button>
+          </div>
+        </div>
+  
+        <div id="workerNextTaskLine" class="next-task-line hidden"></div>
+        <div id="workerQueueWrap" class="worker-queue hidden">
+          <div class="worker-queue-title">Neste oppgaver</div>
+          <div id="workerQueueList" class="task-preview-list"></div>
+        </div>
+      </div>
+    </section>
+  
+    <script>
+      const SELLER = new URLSearchParams(window.location.search).get('seller') || 'BABELB';
+      const APP_MODE = new URLSearchParams(window.location.search).get('mode') || 'BOOK';
+      const IS_MUSIC_MODE = APP_MODE === 'MUSIC';
+  
+      const video       = document.getElementById('video');
+      const statusEl    = document.getElementById('status');
+      const logEl       = document.getElementById('log');
+      const startBtn    = document.getElementById('startBtn');
+      const stopBtn     = document.getElementById('stopBtn');
+      const scanOverlay = document.getElementById('scanOverlay');
+  
+      const formatSelect = document.getElementById('format');
+      const bookFormatRow = document.getElementById('bookFormatRow');
+      const musicFormatRow = document.getElementById('musicFormatRow');
+      const filmFormatRow = document.getElementById('filmFormatRow');
+      const filmFormatRow2 = document.getElementById('filmFormatRow2');
+
+      const btnPocket    = document.getElementById('btnPocket');
+      const btnHardback  = document.getElementById('btnHardback');
+      const btnDVD       = document.getElementById('btnDVD');
+      const btnBluRay    = document.getElementById('btnBluRay');
+      const btnVHS       = document.getElementById('btnVHS');
+      const btnUHD4K     = document.getElementById('btnUHD4K');
+      const btnLaserDisc = document.getElementById('btnLaserDisc');
+      const btnFilmOther = document.getElementById('btnFilmOther');
+  
+      const priceInput   = document.getElementById('price');
+      const btnPlus10    = document.getElementById('btnPlus10');
+      const btnMinus10   = document.getElementById('btnMinus10');
+      const saveManualIsbn10Btn = document.getElementById('saveManualIsbn10Btn');
+      const itemTypeSelect = document.getElementById('itemType');
+      const scanCameraControls = document.getElementById('scanCameraControls');
+  
+      const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+      const tabTasksBtn    = document.getElementById('tabTasksBtn');
+      const sectionRegister = document.getElementById('sectionRegister');
+      const sectionTasks    = document.getElementById('sectionTasks');
+      const pageTitle       = document.getElementById('pageTitle');
+  
+      const taskBadgeBtn  = document.getElementById('taskBadgeBtn');
+      const taskBadge     = document.getElementById('taskBadge');
+      const taskSummaryEl = document.getElementById('taskSummary');
+  
+      const workerPanel   = document.getElementById('workerPanel');
+      const workerNextTaskLine = document.getElementById('workerNextTaskLine');
+      const workerTitle   = document.getElementById('workerTitle');
+      const workerCounter = document.getElementById('workerCounter');
+      const workerMeta    = document.getElementById('workerMeta');
+      const workerBusy    = document.getElementById('workerBusy');
+      const workerQueueWrap = document.getElementById('workerQueueWrap');
+      const workerQueueList = document.getElementById('workerQueueList');
+  
+      const workerPhoto         = document.getElementById('workerPhoto');
+      const photoSlotHint       = document.getElementById('photoSlotHint');
+      const photoCountInfo      = document.getElementById('photoCountInfo');
+      const photoCameraSelect   = document.getElementById('photoCameraSelect');
+      const startPhotoCameraBtn = document.getElementById('startPhotoCameraBtn');
+      const stopPhotoCameraBtn  = document.getElementById('stopPhotoCameraBtn');
+      const capturePhotoBtn     = document.getElementById('capturePhotoBtn');
+      const nextPhotoBtn        = document.getElementById('nextPhotoBtn');
+      const skipPhotoBtn        = document.getElementById('skipPhotoBtn');
+      const finishPhotoBtn      = document.getElementById('finishPhotoBtn');
+      const photoPreviewList    = document.getElementById('photoPreviewList');
+  
+      const workerMetadata = document.getElementById('workerMetadata');
+      const metaAuthorsInput = document.getElementById('metaAuthorsInput');
+      const metaTitleInput   = document.getElementById('metaTitleInput');
+      const metaYearInput    = document.getElementById('metaYearInput');
+      const saveMetaNextBtn  = document.getElementById('saveMetaNextBtn');
+      const finishMetaBtn    = document.getElementById('finishMetaBtn');
+  
+      const workerPrice      = document.getElementById('workerPrice');
+      const taskPriceInput   = document.getElementById('taskPriceInput');
+      const savePriceNextBtn = document.getElementById('savePriceNextBtn');
+      const finishPriceBtn   = document.getElementById('finishPriceBtn');
+  
+      const workerControl      = document.getElementById('workerControl');
+      const controlIntroText   = document.getElementById('controlIntroText');
+      const controlAuthorText  = document.getElementById('controlAuthorText');
+      const saveControlNextBtn = document.getElementById('saveControlNextBtn');
+      const approveControlNextBtn = document.getElementById('approveControlNextBtn');
+      const finishControlBtn   = document.getElementById('finishControlBtn');
+  
+      const btnLP       = document.getElementById('btnLP');
+      const btnCD       = document.getElementById('btnCD');
+      const btnMC       = document.getElementById('btnMC');
+  
+      let stream = null;       // scan-stream
+      let photoStream = null;  // separat foto-stream
+      let detector = null;
+  
+      let cameraMode = 'idle'; // 'idle' | 'scan' | 'photo'
+      let scanLoopToken = 0;
+  
+      let pendingCode  = null;
+      let pendingCount = 0;
+      let lastAcceptedCode = null;
+      let lastAcceptedTime = 0;
+      let globalCooldownUntil = 0;
+  
+      const MIN_REPEAT_FRAMES  = 3;
+      const DEDUP_WINDOW_MS    = 10000;
+      const GLOBAL_COOLDOWN_MS = 1000;
+  
+      let audioCtx = null;
+  
+      let currentTaskType = null;
+      let currentTaskItems = [];
+      let currentTaskIndex = 0;
+      let currentTaskDetail = null;
+      let currentPhotoShots = [];
+      let photoSaveInFlight = false;
+      const PHOTO_CAMERA_STORAGE_KEY = 'babelb.photoCameraDeviceId';
+  
+      function setTab(tabName) {
+        const registerActive = tabName === 'register';
+  
+        if (!registerActive) {
+          stopCamera();
+        }
+  
+        if (tabRegisterBtn) tabRegisterBtn.classList.toggle('active', registerActive);
+        tabTasksBtn.classList.toggle('active', !registerActive);
+        sectionRegister.classList.toggle('active', registerActive);
+        sectionTasks.classList.toggle('active', !registerActive);
+        pageTitle.textContent = SELLER + (
+        registerActive
+          ? (IS_MUSIC_MODE ? ' â€“ Musikkregistrering' : ' â€“ Registrering')
+          : ' â€“ Oppgaver'
+      );
+  
+        workerPanel.classList.add('hidden');
+  
+        if (!registerActive) {
+          loadTaskSummary();
+        }
+      }
+  
+      if (tabRegisterBtn) tabRegisterBtn.addEventListener('click', function() { setTab('register'); });
+      tabTasksBtn.addEventListener('click', function() { setTab('tasks'); });
+      taskBadgeBtn.addEventListener('click', function() { setTab('tasks'); });
+  
+      function clearFormatButtons() {
+        [btnPocket, btnHardback, btnLP, btnCD, btnMC, btnDVD, btnBluRay, btnVHS, btnUHD4K, btnLaserDisc, btnFilmOther].forEach(function(btn) {
+          if (btn) btn.classList.remove('fmt-active');
+        });
+      }
+  
+      function setFormatButton(active) {
+        formatSelect.value = active || '';
+        clearFormatButtons();
+  
+        if (btnPocket && active === 'Pocket') btnPocket.classList.add('fmt-active');
+        if (btnHardback && active === 'Innbundet') btnHardback.classList.add('fmt-active');
+        if (btnLP && active === 'LP') btnLP.classList.add('fmt-active');
+        if (btnCD && active === 'CD') btnCD.classList.add('fmt-active');
+        if (btnMC && active === 'MC') btnMC.classList.add('fmt-active');
+        if (btnDVD && active === 'DVD') btnDVD.classList.add('fmt-active');
+        if (btnBluRay && active === 'Blu-ray') btnBluRay.classList.add('fmt-active');
+        if (btnVHS && active === 'VHS') btnVHS.classList.add('fmt-active');
+        if (btnUHD4K && active === '4K') btnUHD4K.classList.add('fmt-active');
+        if (btnLaserDisc && active === 'LaserDisc') btnLaserDisc.classList.add('fmt-active');
+        if (btnFilmOther && active === 'Annet') btnFilmOther.classList.add('fmt-active');
+      }
+
+      function setItemTypeUI(type) {
+        if (IS_MUSIC_MODE) return;
+
+        const t = String(type || 'BOOK').trim().toUpperCase();
+        const isFilm = t === 'FILM';
+
+        if (bookFormatRow) bookFormatRow.style.display = isFilm ? 'none' : '';
+        if (musicFormatRow) musicFormatRow.style.display = 'none';
+        if (filmFormatRow) filmFormatRow.style.display = isFilm ? '' : 'none';
+        if (filmFormatRow2) filmFormatRow2.style.display = isFilm ? '' : 'none';
+
+        const isbnInput = document.getElementById('isbn10Manual');
+        const barcodeLabel = isbnInput && typeof isbnInput.closest === 'function'
+          ? isbnInput.closest('label')
+          : null;
+
+        if (barcodeLabel) barcodeLabel.style.display = isFilm ? 'none' : '';
+        if (saveManualIsbn10Btn) saveManualIsbn10Btn.style.display = isFilm ? 'none' : '';
+        if (scanCameraControls) scanCameraControls.style.display = isFilm ? 'none' : '';
+
+        if (isFilm) {
+          if (!formatSelect.value) setFormatButton('DVD');
+          statusEl.textContent = 'Registrer nye filmer i Lookup. Importerte filmer finnes under Fotooppgaver.';
+        } else {
+          if (!formatSelect.value) setFormatButton('Pocket');
+          statusEl.textContent = 'Klar.';
+        }
+      }
+
+      if (itemTypeSelect) {
+        itemTypeSelect.addEventListener('change', function() {
+          setItemTypeUI(itemTypeSelect.value);
+        });
+      }
+  
+      if (btnPocket) {
+        btnPocket.addEventListener('click', function() { setFormatButton('Pocket'); });
+      }
+      if (btnHardback) {
+        btnHardback.addEventListener('click', function() { setFormatButton('Innbundet'); });
+      }
+      if (btnLP) {
+        btnLP.addEventListener('click', function() { setFormatButton('LP'); });
+      }
+      if (btnCD) {
+        btnCD.addEventListener('click', function() { setFormatButton('CD'); });
+      }
+      if (btnMC) {
+        btnMC.addEventListener('click', function() { setFormatButton('MC'); });
+      }
+
+      if (btnDVD) {
+        btnDVD.addEventListener('click', function() { setFormatButton('DVD'); });
+      }
+      if (btnBluRay) {
+        btnBluRay.addEventListener('click', function() { setFormatButton('Blu-ray'); });
+      }
+      if (btnVHS) {
+        btnVHS.addEventListener('click', function() { setFormatButton('VHS'); });
+      }
+      if (btnUHD4K) {
+        btnUHD4K.addEventListener('click', function() { setFormatButton('4K'); });
+      }
+      if (btnLaserDisc) {
+        btnLaserDisc.addEventListener('click', function() { setFormatButton('LaserDisc'); });
+      }
+      if (btnFilmOther) {
+        btnFilmOther.addEventListener('click', function() { setFormatButton('Annet'); });
+      }
+  
+      function adjustPrice(delta) {
+        const current = parseInt(priceInput.value || '0', 10);
+        const next = isNaN(current) ? 0 : current + delta;
+        priceInput.value = Math.max(0, next);
+      }
+  
+      btnPlus10.addEventListener('click', function() { adjustPrice(+10); });
+      btnMinus10.addEventListener('click', function() { adjustPrice(-10); });
+  
+      function isValidIsbn13(code) {
+        const s = String(code).trim();
+        if (!/^[0-9]{13}$/.test(s)) return false;
+        let sum = 0;
+        for (let i = 0; i < 12; i++) {
+          const digit = parseInt(s.charAt(i), 10);
+          sum += (i % 2 === 0) ? digit : digit * 3;
+        }
+        const check = (10 - (sum % 10)) % 10;
+        return check === parseInt(s.charAt(12), 10);
+      }
+  
+      function isValidIsbn10(code) {
+        const s = String(code).trim().toUpperCase();
+        if (!/^[0-9]{9}[0-9X]$/.test(s)) return false;
+        let sum = 0;
+        for (let i = 0; i < 9; i++) {
+          sum += (10 - i) * parseInt(s.charAt(i), 10);
+        }
+        const last = s.charAt(9) === 'X' ? 10 : parseInt(s.charAt(9), 10);
+        sum += last;
+        return (sum % 11) === 0;
+      }
+  
+      function isValidIsbn(code) {
+        const s = String(code).trim();
+        if (/^[0-9]{13}$/.test(s)) return isValidIsbn13(s);
+        if (/^[0-9]{10}$/.test(s)) return isValidIsbn10(s);
+        return false;
+      }
+  
+      function beep() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+  
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+  
+          const osc  = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+  
+          osc.type = 'sine';
+          osc.frequency.value = 1200;
+          gain.gain.value = 0.25;
+  
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+  
+          osc.start();
+          setTimeout(function() {
+            try { osc.stop(); } catch (_) {}
+          }, 140);
+  
+          if (navigator.vibrate) navigator.vibrate(60);
+        } catch (e) {
+          console.log('Beep-feil:', e);
+        }
+      }
+  
+      function showScanSuccessOverlay() {
+        if (!scanOverlay) return;
+        scanOverlay.classList.add('show');
+        setTimeout(function() {
+          scanOverlay.classList.remove('show');
+        }, 900);
+      }
+  
+      function setCameraMode(mode) {
+        cameraMode = mode || 'idle';
+      }
+
+      function cameraErrorText(err) {
+        const name = String(err && err.name || '');
+        const detail = String(err && err.message || err || '').trim();
+        const diagnostic = name + (detail ? ': ' + detail : '');
+        if (name === 'NotAllowedError' || name === 'SecurityError') {
+          return 'Kameratilgang er blokkert. Tillat kamera for denne siden i nettleseren og prÃ¸v igjen. (' + diagnostic + ')';
+        }
+        if (name === 'NotFoundError') {
+          return 'Nettleseren fant ikke et tilgjengelig kamera. (' + diagnostic + ')';
+        }
+        if (name === 'NotReadableError') {
+          return 'Kameraet er opptatt eller kunne ikke Ã¥pnes. Lukk andre apper som bruker kameraet og prÃ¸v igjen. (' + diagnostic + ')';
+        }
+        if (name === 'OverconstrainedError') {
+          return 'Valgt kamera stÃ¸tter ikke innstillingene. Velg Automatisk bak-kamera og prÃ¸v igjen. (' + diagnostic + ')';
+        }
+        return (name ? name + ': ' : '') + (detail || 'Ukjent kamerafeil');
+      }
+  
+      function resetScanState() {
+        pendingCode = null;
+        pendingCount = 0;
+        lastAcceptedCode = null;
+        lastAcceptedTime = 0;
+        globalCooldownUntil = 0;
+      }
+  
+      function updateCameraButtons() {
+        const scanRunning = !!stream && cameraMode === 'scan';
+        const photoRunning = !!photoStream && cameraMode === 'photo';
+  
+        startBtn.disabled = scanRunning;
+        stopBtn.disabled = !scanRunning;
+  
+        if (startPhotoCameraBtn) {
+          startPhotoCameraBtn.disabled = photoRunning;
+        }
+        if (stopPhotoCameraBtn) {
+          stopPhotoCameraBtn.disabled = !photoRunning;
+        }
+  
+        updateCapturePhotoButtonState();
+      }
+  
+      function updateCapturePhotoButtonState() {
+        if (!capturePhotoBtn) return;
+  
+        const hasDetail = !!currentTaskDetail;
+        const hasPhotoCamera = !!photoStream && cameraMode === 'photo';
+        const hasNextSlot = hasDetail && !!getNextMissingPhotoSlot(currentTaskDetail);
+  
+        const ready =
+          hasDetail &&
+          hasPhotoCamera &&
+          hasNextSlot &&
+          !photoSaveInFlight;
+  
+        capturePhotoBtn.classList.remove(
+          'photo-capture-ready',
+          'photo-capture-busy',
+          'photo-capture-off'
+        );
+  
+        if (photoSaveInFlight) {
+          capturePhotoBtn.disabled = true;
+          capturePhotoBtn.textContent = 'Lagrer â€¦';
+          capturePhotoBtn.classList.add('photo-capture-busy');
+          return;
+        }
+  
+        capturePhotoBtn.textContent = 'Ta bilde';
+        capturePhotoBtn.disabled = !ready;
+  
+        if (ready) {
+          capturePhotoBtn.classList.add('photo-capture-ready');
+        } else {
+          capturePhotoBtn.classList.add('photo-capture-off');
+        }
+      }
+  
+      async function waitForVideoReady() {
+        if (video.readyState >= HTMLMediaElement.HAVE_ENOUGH_DATA &&
+            video.videoWidth &&
+            video.videoHeight) {
+          return true;
+        }
+  
+        await new Promise(function(resolve, reject) {
+          let done = false;
+  
+          function cleanup() {
+            video.removeEventListener('loadedmetadata', onReady);
+            video.removeEventListener('canplay', onReady);
+          }
+  
+          function onReady() {
+            if (done) return;
+            done = true;
+            cleanup();
+            resolve(true);
+          }
+  
+          setTimeout(function() {
+            if (done) return;
+            done = true;
+            cleanup();
+            reject(new Error('Kameraet ble ikke klart i tide.'));
+          }, 5000);
+  
+          video.addEventListener('loadedmetadata', onReady, { once: true });
+          video.addEventListener('canplay', onReady, { once: true });
+        });
+  
+        return true;
+      }
+  
+      async function initDetector() {
+        if (!('BarcodeDetector' in window)) {
+          statusEl.textContent = 'Nettleseren stÃ¸tter ikke BarcodeDetector. PrÃ¸v Chrome pÃ¥ Android.';
+          return null;
+        }
+  
+        return new BarcodeDetector({
+          formats: IS_MUSIC_MODE
+            ? ['ean_13', 'ean_8', 'upc_a', 'upc_e']
+            : ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128']
+        });
+      }
+  
+      async function ensureCameraRunning() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('Kamera krever en sikker nettside (HTTPS) og en nettleser med kamerastÃ¸tte.');
+        }
+        if (stream) {
+          if (video.srcObject !== stream) video.srcObject = stream;
+          if (video.paused) {
+            await video.play();
+          }
+          await waitForVideoReady();
+          updateCameraButtons();
+          return true;
+        }
+  
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC && !audioCtx) audioCtx = new AC();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          try { await audioCtx.resume(); } catch (_) {}
+        }
+  
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          },
+          audio: false
+        });
+  
+        video.srcObject = stream;
+        await video.play();
+        await waitForVideoReady();
+        updateCameraButtons();
+        return true;
+      }
+  
+      function stopScanLoop() {
+        scanLoopToken++;
+      }
+  
+      function startScanLoop() {
+        stopScanLoop();
+        const token = scanLoopToken;
+        requestAnimationFrame(function() {
+          scanFrame(token);
+        });
+      }
+  
+      function stopCamera(options) {
+        const opts = options || {};
+        stopScanLoop();
+        resetScanState();
+  
+        if (stream) {
+          stream.getTracks().forEach(function(track) {
+            try { track.stop(); } catch (_) {}
+          });
+          stream = null;
+        }
+  
+        if (photoStream) {
+          photoStream.getTracks().forEach(function(track) {
+            try { track.stop(); } catch (_) {}
+          });
+          photoStream = null;
+        }
+  
+        if (video && video.srcObject) {
+          video.srcObject = null;
+        }
+  
+        setCameraMode('idle');
+        updateCameraButtons();
+  
+        if (!opts.silent) {
+          statusEl.textContent = 'Stoppet.';
+        }
+      }
+  
+      function getBarcodeBoxCenterScore(barcode) {
+        try {
+          const vw = video.videoWidth || 0;
+          const vh = video.videoHeight || 0;
+          if (!vw || !vh) return Number.POSITIVE_INFINITY;
+  
+          let cx = null;
+          let cy = null;
+  
+          if (barcode.boundingBox) {
+            cx = barcode.boundingBox.x + (barcode.boundingBox.width / 2);
+            cy = barcode.boundingBox.y + (barcode.boundingBox.height / 2);
+          } else if (barcode.cornerPoints && barcode.cornerPoints.length) {
+            let sx = 0, sy = 0;
+            barcode.cornerPoints.forEach(function(p) {
+              sx += p.x;
+              sy += p.y;
+            });
+            cx = sx / barcode.cornerPoints.length;
+            cy = sy / barcode.cornerPoints.length;
+          }
+  
+          if (cx === null || cy === null) return Number.POSITIVE_INFINITY;
+  
+          const dx = cx - (vw / 2);
+          const dy = cy - (vh / 2);
+          return Math.sqrt(dx * dx + dy * dy);
+        } catch (_) {
+          return Number.POSITIVE_INFINITY;
+        }
+      }
+  
+      function pickBestBarcode(barcodes) {
+        if (!barcodes || !barcodes.length) return null;
+  
+        const candidates = barcodes
+          .map(function(b) {
+            return {
+              barcode: b,
+              raw: String((b && b.rawValue) || '').trim()
+            };
+          })
+          .filter(function(x) {
+            if (!x.raw) return false;
+  
+            const clean = String(x.raw).replace(/[^0-9X]/gi, '').toUpperCase();
+  
+            if (IS_MUSIC_MODE) {
+              return /^[0-9]{8,14}$/.test(clean);
+            }
+  
+            if (/^[0-9]{13}$/.test(clean)) return true;
+            if (/^[0-9]{10}$/.test(clean)) return true;
+  
+            return false;
+          });
+  
+        if (!candidates.length) return null;
+        if (candidates.length === 1) return candidates[0].barcode;
+  
+        candidates.sort(function(a, b) {
+          return getBarcodeBoxCenterScore(a.barcode) - getBarcodeBoxCenterScore(b.barcode);
+        });
+  
+        return candidates[0].barcode;
+      }
+  
+      async function startCamera() {
+        try {
+          detector = await initDetector();
+          if (!detector) return;
+  
+          setCameraMode('scan');
+          resetScanState();
+  
+          await ensureCameraRunning();
+  
+          statusEl.textContent = 'Kamera aktivt â€“ pek mot strekkode.';
+          updateCameraButtons();
+          startScanLoop();
+        } catch (e) {
+          console.error(e);
+          stopCamera({ silent: true });
+          statusEl.textContent = 'Kunne ikke starte kamera: ' + cameraErrorText(e);
+        }
+      }
+
+      function getSavedPhotoCameraId() {
+        try {
+          return localStorage.getItem(PHOTO_CAMERA_STORAGE_KEY) || '';
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function savePhotoCameraId(deviceId) {
+        try {
+          if (deviceId) {
+            localStorage.setItem(PHOTO_CAMERA_STORAGE_KEY, deviceId);
+          } else {
+            localStorage.removeItem(PHOTO_CAMERA_STORAGE_KEY);
+          }
+        } catch (_) {}
+      }
+
+      async function refreshPhotoCameraDevices(preferredDeviceId) {
+        if (!photoCameraSelect || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+          return;
+        }
+
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const cameras = devices.filter(function(device) {
+          return device.kind === 'videoinput';
+        });
+        const wanted = preferredDeviceId || photoCameraSelect.value || getSavedPhotoCameraId();
+
+        photoCameraSelect.innerHTML = '';
+
+        const automatic = document.createElement('option');
+        automatic.value = '';
+        automatic.textContent = 'Automatisk bak-kamera';
+        photoCameraSelect.appendChild(automatic);
+
+        cameras.forEach(function(camera, index) {
+          const option = document.createElement('option');
+          option.value = camera.deviceId;
+          option.textContent = camera.label || ('Kamera ' + (index + 1));
+          photoCameraSelect.appendChild(option);
+        });
+
+        if (wanted && cameras.some(function(camera) { return camera.deviceId === wanted; })) {
+          photoCameraSelect.value = wanted;
+        } else {
+          photoCameraSelect.value = '';
+          if (wanted) savePhotoCameraId('');
+        }
+      }
+
+      async function openPhotoCameraStream(deviceId) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('Kamera krever en sikker nettside (HTTPS) og en nettleser med kamerastÃ¸tte.');
+        }
+        const videoConstraints = deviceId
+          ? {
+              deviceId: { exact: deviceId },
+              width: { ideal: 1280 },
+              height: { ideal: 1280 },
+              aspectRatio: { ideal: 1 }
+            }
+          : {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1280 },
+              height: { ideal: 1280 },
+              aspectRatio: { ideal: 1 }
+            };
+
+        return navigator.mediaDevices.getUserMedia({
+          video: videoConstraints,
+          audio: false
+        });
+      }
+
+      async function startPhotoCamera() {
+        try {
+          stopScanLoop();
+          resetScanState();
+  
+          if (stream) {
+            stream.getTracks().forEach(function(track) {
+              try { track.stop(); } catch (_) {}
+            });
+            stream = null;
+          }
+  
+          if (photoStream) {
+            photoStream.getTracks().forEach(function(track) {
+              try { track.stop(); } catch (_) {}
+            });
+            photoStream = null;
+          }
+          if (video && video.srcObject) {
+            video.pause();
+            video.srcObject = null;
+          }
+  
+          setCameraMode('photo');
+  
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC && !audioCtx) audioCtx = new AC();
+          if (audioCtx && audioCtx.state === 'suspended') {
+            try { await audioCtx.resume(); } catch (_) {}
+          }
+  
+          let selectedDeviceId = photoCameraSelect
+            ? (photoCameraSelect.value || getSavedPhotoCameraId())
+            : getSavedPhotoCameraId();
+
+          try {
+            photoStream = await openPhotoCameraStream(selectedDeviceId);
+          } catch (cameraErr) {
+            if (!selectedDeviceId) throw cameraErr;
+
+            // Lagret kamera kan ha endret ID etter en nettleser-/telefonoppdatering.
+            savePhotoCameraId('');
+            if (photoCameraSelect) photoCameraSelect.value = '';
+            selectedDeviceId = '';
+            photoStream = await openPhotoCameraStream('');
+          }
+  
+          try {
+            const track = photoStream.getVideoTracks()[0];
+            if (track && track.getCapabilities && track.applyConstraints) {
+              const caps = track.getCapabilities();
+              const advanced = {};
+  
+              if (caps.focusMode && Array.isArray(caps.focusMode)) {
+                if (caps.focusMode.indexOf('continuous') !== -1) {
+                  advanced.focusMode = 'continuous';
+                } else if (caps.focusMode.indexOf('single-shot') !== -1) {
+                  advanced.focusMode = 'single-shot';
+                }
+              }
+  
+              if (Object.keys(advanced).length) {
+                await track.applyConstraints({ advanced: [advanced] });
+              }
+            }
+          } catch (focusErr) {
+            console.log('Fokusmodus ikke tilgjengelig:', focusErr);
+          }
+  
+          video.srcObject = photoStream;
+          await video.play();
+          await waitForVideoReady();
+
+          const activeTrack = photoStream.getVideoTracks()[0];
+          const activeSettings = activeTrack && activeTrack.getSettings
+            ? activeTrack.getSettings()
+            : {};
+          const activeDeviceId = activeSettings.deviceId || selectedDeviceId || '';
+
+          if (activeDeviceId) savePhotoCameraId(activeDeviceId);
+          try {
+            await refreshPhotoCameraDevices(activeDeviceId);
+          } catch (deviceErr) {
+            console.log('Kunne ikke lese kameraliste:', deviceErr);
+          }
+
+          statusEl.textContent = 'Kamera aktivt for foto. Plasser boka og trykk "Ta bilde".';
+          updateCameraButtons();
+        } catch (e) {
+          console.error(e);
+          if (photoStream) {
+            photoStream.getTracks().forEach(function(track) {
+              try { track.stop(); } catch (_) {}
+            });
+            photoStream = null;
+          }
+          if (video && video.srcObject) video.srcObject = null;
+          setCameraMode('idle');
+          updateCameraButtons();
+          throw e;
+        }
+      }
+  
+      async function scanFrame(token) {
+        if (token !== scanLoopToken) return;
+        if (cameraMode !== 'scan') return;
+        if (!detector || !stream) return;
+  
+        if (video.readyState < HTMLMediaElement.HAVE_ENOUGH_DATA ||
+            !video.videoWidth ||
+            !video.videoHeight) {
+          return requestAnimationFrame(function() {
+            scanFrame(token);
+          });
+        }
+  
+        const now = Date.now();
+  
+        try {
+          if (now >= globalCooldownUntil) {
+            const barcodes = await detector.detect(video);
+  
+            if (barcodes && barcodes.length) {
+              console.log('Detected raw barcodes:', barcodes.map(function(b) {
+                return {
+                  rawValue: b.rawValue,
+                  format: b.format || ''
+                };
+              }));
+            }
+            const best = pickBestBarcode(barcodes);
+  
+            if (best) {
+              const raw = String(best.rawValue || '').trim();
+  
+              if (raw === pendingCode) {
+                pendingCount++;
+              } else {
+                pendingCode = raw;
+                pendingCount = 1;
+              }
+  
+              if (pendingCount >= MIN_REPEAT_FRAMES) {
+                const isDup =
+                  raw === lastAcceptedCode &&
+                  (now - lastAcceptedTime) < DEDUP_WINDOW_MS;
+  
+                if (!isDup) {
+                  lastAcceptedCode = raw;
+                  lastAcceptedTime = now;
+                  pendingCode = null;
+                  pendingCount = 0;
+                  globalCooldownUntil = now + GLOBAL_COOLDOWN_MS;
+  
+                  handleScan(raw);
+                }
+              }
+            }
+          }
+        } catch (e) {
+          console.error('Detect error', e);
+        }
+  
+        if (token !== scanLoopToken) return;
+        if (cameraMode !== 'scan') return;
+  
+        requestAnimationFrame(function() {
+          scanFrame(token);
+        });
+      }
+  
+      function saveBookRegistration(isbn13FromScan, isbn10ManualOverride) {
+        const sessionName   = document.getElementById('sessionName').value || '';
+        const format        = formatSelect.value || '';
+  
+        const conditionEl   = document.getElementById('condition');
+        const condition     = conditionEl ? conditionEl.value : '';
+  
+        const conditionNote = document.getElementById('conditionNote').value || '';
+        const kassekode     = document.getElementById('kassekode').value || '';
+        const scannerUser   = document.getElementById('scannerUser').value || '';
+        const price         = document.getElementById('price').value || '';
+  
+        const isbn13 = (isbn13FromScan || '').trim();
+        const isbn10Manual = (isbn10ManualOverride || document.getElementById('isbn10Manual').value || '')
+          .trim()
+          .toUpperCase();
+  
+        if (!isbn13 && !isbn10Manual) {
+          statusEl.textContent = 'Mangler ISBN.';
+          return;
+        }
+  
+        const shownCode = isbn13 || isbn10Manual;
+  
+        statusEl.textContent = 'âœ“ Registrering mottatt â€“ lagrer â€¦';
+        beep();
+        showScanSuccessOverlay();
+  
+        if (IS_MUSIC_MODE) {
+          google.script.run
+            .withSuccessHandler(function(res) {
+              const div = document.createElement('div');
+              div.className = 'scan-row';
+  
+              let logText = new Date().toLocaleTimeString() + ' â€“ ' + shownCode;
+              div.textContent = logText;
+              logEl.prepend(div);
+  
+              document.getElementById('conditionNote').value = '';
+              document.getElementById('isbn10Manual').value = '';
+              statusEl.textContent = 'Lagret i SCANS_MUSIC_INBOX.';
+            })
+            .withFailureHandler(function(err) {
+              console.error(err);
+              statusEl.textContent = 'Feil ved lagring i musikk-ark: ' + (err && err.message ? err.message : err);
+            })
+            .MM_appendMusicScan({
+              barcode: shownCode,
+              format_manual: format,
+              price_nok: price,
+              condition: condition,
+              condition_note: conditionNote,
+              kassekode: kassekode,
+              session_name: sessionName,
+              scanner_user: scannerUser,
+              seller: SELLER
+            });
+        } else {
+          google.script.run
+            .withSuccessHandler(function(res) {
+              const div = document.createElement('div');
+              div.className = 'scan-row';
+  
+              let logText = new Date().toLocaleTimeString() + ' â€“ ' + shownCode;
+              if (res && typeof res.rawCount === 'number') {
+                if (res.rawCount > 0) {
+                  logText += ' (RAW_v2: ' + res.rawCount + ' eks)';
+                } else {
+                  logText += ' (ny i RAW_v2)';
+                }
+              }
+              div.textContent = logText;
+              logEl.prepend(div);
+  
+              document.getElementById('conditionNote').value = '';
+              document.getElementById('isbn10Manual').value = '';
+              statusEl.textContent = 'Lagret.';
+            })
+            .withFailureHandler(function(err) {
+              console.error(err);
+              statusEl.textContent = 'Feil ved lagring: ' + (err && err.message ? err.message : err);
+            })
+            .BB_appendScanToActorSheet(
+              SELLER,
+              isbn13,
+              sessionName,
+              format,
+              condition,
+              conditionNote,
+              kassekode,
+              scannerUser,
+              isbn10Manual,
+              price
+            );
+        }
+      }
+  
+      function handleScan(code) {
+        saveBookRegistration(code, '');
+      }
+  
+      function taskTypeLabel(type) {
+        const map = {
+          PHOTO: 'Foto',
+          METADATA: 'Metadata',
+          PRICE: 'Pris',
+          CONTROL: 'Kontroll'
+        };
+        return map[type] || type;
+      }
+  
+      function renderTaskSummary(summary) {
+        taskBadge.textContent = String(summary.total || 0);
+        taskSummaryEl.innerHTML = '';
+  
+        const order = ['PHOTO', 'METADATA', 'PRICE', 'CONTROL'];
+  
+        order.forEach(function(type) {
+          const count = summary.counts && summary.counts[type] ? summary.counts[type] : 0;
+  
+          const card = document.createElement('div');
+          card.className = 'task-card';
+  
+          const top = document.createElement('div');
+          top.className = 'task-card-top';
+  
+          const left = document.createElement('div');
+          left.innerHTML =
+            '<strong>' + taskTypeLabel(type) + '</strong>' +
+            '<div class="mini">' + count + ' oppgaver</div>';
+  
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = 'Ã…pne';
+          btn.disabled = count === 0;
+          btn.addEventListener('click', function() {
+            openTaskType(type);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+  
+          top.appendChild(left);
+          top.appendChild(btn);
+          card.appendChild(top);
+  
+          taskSummaryEl.appendChild(card);
+        });
+      }
+  
+      function loadTaskSummary() {
+        google.script.run
+          .withSuccessHandler(function(summary) {
+            renderTaskSummary(summary || { total: 0, counts: {} });
+          })
+          .withFailureHandler(function(err) {
+            console.error(err);
+            taskSummaryEl.innerHTML = '<div class="mini">Feil ved lasting av oppgaver.</div>';
+          })
+          .BB_getTaskSummary(SELLER);
+      }
+  
+      function isFilmItem(item) {
+        return String((item && item.item_type) || '').trim().toUpperCase() === 'FILM';
+      }
+
+      function filmBarcode(item) {
+        return String((item && item.barcode) || '').trim().replace(/^'/, '');
+      }
+
+      function filmOriginLabel(item) {
+        const source = String((item && item.meta_source) || '').trim().toUpperCase();
+        if (source === 'SCANS_FILM_INBOX') return 'Importert fra filmskanning';
+        if (source === 'FILM') return 'Opprettet i fotoappen';
+        return '';
+      }
+
+      function taskDisplayTitle(item) {
+        const title = String((item && item.title) || '').trim();
+        if (!isFilmItem(item)) return title || '(uten tittel)';
+        if (title && title !== 'Film uten tittel' && !/^Film \\d{8,14}$/.test(title)) return title;
+        const barcode = filmBarcode(item);
+        return barcode ? 'Film Â· ' + barcode : 'Film Â· RAW_v2 rad ' + (item.row || '?');
+      }
+
+      function filmIdentityHtml(item) {
+        const barcode = filmBarcode(item);
+        const details = [
+          item.format ? 'Format: ' + item.format : 'Format mangler',
+          item.kassekode ? 'Kasse: ' + item.kassekode : '',
+          'RAW_v2 rad ' + (item.row || '?'),
+          filmOriginLabel(item)
+        ].filter(Boolean).map(esc).join(' Â· ');
+        const title = String(item.title || '').trim();
+        const titlePending = !title || title === 'Film uten tittel' || /^Film \\d{8,14}$/.test(title);
+        return '<div class="film-task-identity">' +
+          '<div class="label">Strekkode</div>' +
+          '<div class="barcode">' + esc(barcode || 'Ikke registrert') + '</div>' +
+          '<div>' + details + '</div>' +
+          (titlePending ? '<div class="muted">Tittel hentes etter foto.</div>' : '') +
+          '</div>';
+      }
+
+      function hideNextTaskLine() {
+        if (!workerNextTaskLine) return;
+        workerNextTaskLine.innerHTML = '';
+        workerNextTaskLine.classList.add('hidden');
+      }
+
+      function renderNextTaskLine() {
+        if (!workerNextTaskLine) return;
+  
+        hideNextTaskLine();
+  
+        if (!currentTaskItems || !currentTaskItems.length) return;
+  
+        const nextIndex = currentTaskIndex + 1;
+        if (nextIndex >= currentTaskItems.length) return;
+  
+        const item = currentTaskItems[nextIndex] || {};
+  
+        const title = taskDisplayTitle(item);
+        const authors = item.authors || '';
+        const isbn = item.isbn13 || '';
+        const isFilm = String(item.item_type || '').toUpperCase() === 'FILM';
+        const barcode = filmBarcode(item);
+        const format = item.format || '';
+        const kassekode = item.kassekode || '';
+  
+        let meta = '';
+        if (isFilm) meta += 'Film';
+        if (format) meta += (meta ? ' Â· ' : '') + esc(format);
+        if (barcode) meta += (meta ? ' Â· ' : '') + 'Strekkode: ' + esc(barcode);
+        if (!isFilm && authors) meta += esc(authors);
+        if (!isFilm && isbn) meta += (meta ? ' Â· ' : '') + esc(isbn);
+        if (kassekode) meta += (meta ? ' Â· ' : '') + 'Kasse: ' + esc(kassekode);
+        if (isFilm) meta += (meta ? ' Â· ' : '') + 'RAW_v2 rad ' + esc(item.row);
+        if (isFilm && filmOriginLabel(item)) meta += ' Â· ' + esc(filmOriginLabel(item));
+  
+        workerNextTaskLine.innerHTML =
+          '<div class="next-task-label">Neste oppgave</div>' +
+          '<div class="next-task-title">' + esc(title) + '</div>' +
+          (meta ? '<div class="next-task-meta">' + meta + '</div>' : '');
+  
+        workerNextTaskLine.classList.remove('hidden');
+      }
+  
+      function renderWorkerQueue() {
+        if (!workerQueueWrap || !workerQueueList) return;
+  
+        workerQueueList.innerHTML = '';
+        workerQueueWrap.classList.add('hidden');
+  
+        if (!currentTaskType || !currentTaskItems || !currentTaskItems.length) return;
+        if (currentTaskIndex >= currentTaskItems.length) return;
+  
+        const type = currentTaskType;
+        const start = currentTaskIndex + 1;
+        const items = currentTaskItems.slice(start, start + 40);
+  
+        if (!items.length) return;
+  
+        items.forEach(function(item, offset) {
+          const actualIndex = start + offset;
+  
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'task-preview-item';
+  
+          const title = taskDisplayTitle(item);
+          const authors = item.authors || '';
+          const isbn = item.isbn13 || '';
+          const isFilm = String(item.item_type || '').toUpperCase() === 'FILM';
+          const identifier = isFilm
+            ? 'Strekkode: ' + (filmBarcode(item) || 'ikke registrert')
+            : (isbn || '');
+          const format = isFilm && item.format ? ' Â· ' + item.format : '';
+  
+          btn.innerHTML =
+            '<div><strong>' + (actualIndex + 1) + '. ' + esc(title) + '</strong></div>' +
+            '<div class="mini">' + (isFilm ? 'Film' + esc(format) : esc(authors)) + '</div>' +
+            '<div class="mini">' + esc(identifier) + (isFilm ? ' Â· RAW_v2 rad ' + esc(item.row) : '') + '</div>' +
+            (isFilm && filmOriginLabel(item) ? '<div class="mini">' + esc(filmOriginLabel(item)) + '</div>' : '');
+  
+          btn.addEventListener('click', function() {
+            openTaskTypeAtIndex(type, actualIndex);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+  
+          workerQueueList.appendChild(btn);
+        });
+  
+        workerQueueWrap.classList.remove('hidden');
+      }
+  
+      function openTaskType(type) {
+        openTaskTypeAtIndex(type, 0);
+      }
+  
+      function openTaskTypeAtIndex(type, index) {
+        currentTaskType = type;
+        currentTaskIndex = index || 0;
+        currentTaskDetail = null;
+        currentPhotoShots = [];
+        currentTaskItems = [];
+  
+        workerPanel.classList.remove('hidden');
+        workerTitle.textContent = taskTypeLabel(type);
+        workerCounter.textContent = '';
+        workerMeta.innerHTML = '<span class="pill">Laster oppgaver â€¦</span>';
+        resetWorkerSections();
+  
+        if (workerQueueWrap) workerQueueWrap.classList.add('hidden');
+        if (workerQueueList) workerQueueList.innerHTML = '';
+        hideNextTaskLine();
+  
+        tabTasksBtn.disabled = true;
+        taskBadgeBtn.disabled = true;
+  
+        google.script.run
+          .withSuccessHandler(function(items) {
+            tabTasksBtn.disabled = false;
+            taskBadgeBtn.disabled = false;
+  
+            currentTaskItems = items || [];
+  
+            if (currentTaskItems.length) {
+              if (currentTaskIndex >= currentTaskItems.length) {
+                currentTaskIndex = 0;
+              }
+              workerMeta.innerHTML = '<span class="pill">Ã…pner valgt oppgave â€¦</span>';
+              showWorkerForCurrentTask();
+            } else {
+              workerTitle.textContent = taskTypeLabel(type);
+              workerCounter.textContent = '';
+              workerMeta.textContent = 'Ingen oppgaver i ' + taskTypeLabel(type).toLowerCase() + '.';
+              if (workerQueueWrap) workerQueueWrap.classList.add('hidden');
+              if (workerQueueList) workerQueueList.innerHTML = '';
+            }
+          })
+          .withFailureHandler(function(err) {
+            tabTasksBtn.disabled = false;
+            taskBadgeBtn.disabled = false;
+  
+            console.error(err);
+            workerTitle.textContent = taskTypeLabel(type);
+            workerCounter.textContent = '';
+            workerMeta.textContent = 'Feil ved henting av oppgaver.';
+            if (workerQueueWrap) workerQueueWrap.classList.add('hidden');
+            if (workerQueueList) workerQueueList.innerHTML = '';
+          })
+          .BB_getTaskItems(SELLER, type);
+      }
+      function resetWorkerSections() {
+        workerPhoto.classList.add('hidden');
+        workerMetadata.classList.add('hidden');
+        workerPrice.classList.add('hidden');
+        workerControl.classList.add('hidden');
+      }
+  
+      function showWorkerForCurrentTask() {
+        resetWorkerSections();
+        setWorkerBusy(false);
+  
+        if (!currentTaskItems.length || currentTaskIndex >= currentTaskItems.length) {
+          workerTitle.textContent = 'Oppgaven er fullfÃ¸rt';
+          workerCounter.textContent = '';
+          workerMeta.textContent = 'Ingen flere oppgaver i denne batchen.';
+  
+          if (workerQueueWrap) workerQueueWrap.classList.add('hidden');
+          if (workerQueueList) workerQueueList.innerHTML = '';
+          hideNextTaskLine();
+  
+          setWorkerBusy(false);
+          return;
+        }
+  
+        const item = currentTaskItems[currentTaskIndex];
+
+        workerTitle.textContent = taskTypeLabel(currentTaskType);
+        const itemLabel = String(item.item_type || '').toUpperCase() === 'FILM' ? 'Film' : 'Bok';
+        workerCounter.textContent = itemLabel + ' ' + (currentTaskIndex + 1) + ' av ' + currentTaskItems.length;
+        const isFilmTask = isFilmItem(item);
+        workerMeta.innerHTML = isFilmTask
+          ? '<strong>' + esc(taskDisplayTitle(item)) + '</strong>' + filmIdentityHtml(item)
+          : '<strong>' + esc(taskDisplayTitle(item)) + '</strong><br>' +
+            esc(item.authors || '') + '<br><span class="mini">' + esc(item.isbn13 || '') + '</span>';
+  
+        renderNextTaskLine();
+        renderWorkerQueue();
+  
+        setWorkerBusy(true, 'Laster oppgavedetaljer â€¦');
+  
+        google.script.run
+          .withSuccessHandler(function(detail) {
+            currentTaskDetail = detail || item;
+            // Filmidentitet skal hentes fra RAW_v2-detaljen, ikke bare fra
+            // den korte oppgavelisten. Dette gjÃ¸r strekkode og format synlig
+            // selv om eldre/forenklede task-objekter mangler feltene.
+            const displayItem = Object.assign({}, item, currentTaskDetail);
+            displayItem.barcode = currentTaskDetail.barcode || item.barcode || '';
+            displayItem.format = currentTaskDetail.format || item.format || '';
+            displayItem.kassekode = currentTaskDetail.kassekode || item.kassekode || '';
+            displayItem.meta_source = currentTaskDetail.meta_source || item.meta_source || '';
+            const displayIsFilm = isFilmItem(displayItem);
+            workerMeta.innerHTML = displayIsFilm
+              ? '<strong>' + esc(taskDisplayTitle(displayItem)) + '</strong>' + filmIdentityHtml(displayItem)
+              : '<strong>' + esc(taskDisplayTitle(displayItem)) + '</strong><br>' +
+                esc(displayItem.authors || displayItem.authors_manual || '') +
+                '<br><span class="mini">' + esc(displayItem.isbn13 || '') + '</span>';
+            setWorkerBusy(false);
+            renderWorkerDetail();
+          })
+          .withFailureHandler(function(err) {
+            console.error(err);
+            setWorkerBusy(false);
+            workerMeta.innerHTML += '<br><span class="pill danger">Feil ved lasting av detalj</span>';
+          })
+          .BB_getTaskItemDetail(SELLER, item.row, currentTaskType);
+      }
+  
+      function metadataIssueLabel(issueType) {
+        const map = {
+          MISSING_ALL: 'Mangler forfatter, tittel og Ã¥r',
+          MISSING_AUTHOR_TITLE: 'Mangler forfatter og tittel',
+          MISSING_AUTHOR: 'Mangler forfatter',
+          MISSING_TITLE: 'Mangler tittel',
+          MISSING_YEAR: 'Mangler Ã¥r',
+          GB_ERROR: 'Feil i metadataoppslag',
+          GB_NOT_FOUND: 'Ikke funnet i metadataoppslag',
+          RESOLVED: 'LÃ¸st'
+        };
+        return map[String(issueType || '').toUpperCase()] || String(issueType || '');
+      }
+  
+      function renderWorkerDetail() {
+        resetWorkerSections();
+  
+        if (currentTaskType === 'PHOTO') {
+          workerPhoto.classList.remove('hidden');
+          nextPhotoBtn.textContent = isFilmItem(currentTaskDetail)
+            ? 'Ferdigstill film â†’ neste'
+            : 'Neste bok';
+          skipPhotoBtn.textContent = isFilmItem(currentTaskDetail)
+            ? 'Hopp over filmrad'
+            : 'Hopp over';
+          photoPreviewList.innerHTML = '';
+          if (photoSlotHint) {
+            photoSlotHint.textContent = 'Bildespor: ' + getPhotoSlots().map(getPhotoSlotLabel).join(' â†’ ');
+          }
+  
+      stopScanLoop();
+      resetScanState();
+  
+      if (photoStream && photoStream.getVideoTracks().some(function(track) {
+        return track.readyState === 'live';
+      })) {
+        if (video.srcObject !== photoStream) {
+          video.srcObject = photoStream;
+        }
+  
+        if (video.paused) {
+          video.play().catch(function(e) {
+            console.log('Video play-feil:', e);
+          });
+        }
+  
+        setCameraMode('photo');
+      } else {
+        setCameraMode('idle');
+      }
+  
+      currentPhotoShots = [];
+      photoSaveInFlight = false;
+      updateCapturePhotoButtonState();
+  
+          getPhotoSlots().forEach(function(col) {
+            const url = currentTaskDetail[col];
+            if (url) {
+              currentPhotoShots.push({
+                column: col,
+                url: url || '',
+                name: ''
+              });
+              addExistingPhotoPreview(getPhotoSlotLabel(col), url);
+            }
+          });
+  
+          updatePhotoCount();
+          statusEl.textContent = cameraMode === 'photo'
+            ? 'Foto-oppgave Ã¥pnet. Kamera er fortsatt aktivt. Trykk "Ta bilde".'
+            : 'Foto-oppgave Ã¥pnet. Kamera er av. Trykk "Start kamera" nÃ¥r du er klar.';
+        }
+  
+        if (currentTaskType === 'METADATA') {
+          workerMetadata.classList.remove('hidden');
+          metaAuthorsInput.value = currentTaskDetail.authors_manual || currentTaskDetail.authors || '';
+          metaTitleInput.value = currentTaskDetail.title_manual || currentTaskDetail.title || '';
+          metaYearInput.value = currentTaskDetail.year_manual || currentTaskDetail.year || '';
+  
+          if (currentTaskDetail.metadata_issue_type &&
+              String(currentTaskDetail.metadata_issue_type).toUpperCase() !== 'RESOLVED') {
+            workerMeta.innerHTML +=
+              '<br><span class="pill danger">Metadatafeil: ' +
+              esc(metadataIssueLabel(currentTaskDetail.metadata_issue_type)) +
+              '</span>';
+          }
+        }
+  
+        if (currentTaskType === 'PRICE') {
+          workerPrice.classList.remove('hidden');
+          taskPriceInput.value = currentTaskDetail.price_nok || '';
+        }
+  
+        if (currentTaskType === 'CONTROL') {
+          workerControl.classList.remove('hidden');
+          controlIntroText.value = currentTaskDetail.introkort_text || '';
+          controlAuthorText.value = currentTaskDetail.forfatterintro_text || '';
+        }
+      }
+  
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+  
+      function setWorkerBusy(on, message) {
+        if (!workerBusy) return;
+        workerBusy.textContent = message || 'Arbeider â€¦';
+        workerBusy.classList.toggle('hidden', !on);
+      }
+  
+      function getPhotoSlots() {
+        const itemType = String((currentTaskDetail && currentTaskDetail.item_type) || '').trim().toUpperCase();
+        if (itemType === 'FILM') return ['frontfull', 'backfull'];
+        return ['frontfull', 'backfull', 'titlefull', 'colophonfull', 'textsamplefull'];
+      }
+  
+      function getPhotoSlotLabel(slot) {
+        const labels = {
+          frontfull: 'Forside',
+          backfull: 'Bakside',
+          titlefull: 'Tittelside',
+          colophonfull: 'Kolofonside',
+          textsamplefull: 'TekstprÃ¸ve'
+        };
+        return labels[slot] || slot;
+      }
+  
+      function getNextMissingPhotoSlot(detail) {
+        const slots = getPhotoSlots();
+        for (let i = 0; i < slots.length; i++) {
+          const col = slots[i];
+          if (!detail || !detail[col]) return col;
+        }
+        return null;
+      }
+  
+      function updatePhotoCount() {
+        const nextSlot = getNextMissingPhotoSlot(currentTaskDetail);
+        const nextLabel = nextSlot ? getPhotoSlotLabel(nextSlot) : 'Alle bilder er tatt';
+        const total = getPhotoSlots().length;
+        photoCountInfo.textContent = currentPhotoShots.length + ' / ' + total + ' bilder â€“ neste: ' + nextLabel;
+        updateCapturePhotoButtonState();
+      }
+  
+      function estimateDataUrlBytes(dataUrl) {
+        const base64 = String(dataUrl).split(',')[1] || '';
+        return Math.floor(base64.length * 0.75);
+      }
+  
+      function captureCurrentFrameDataUrl() {
+        if (!video.videoWidth || !video.videoHeight) {
+          throw new Error('Kameraet er ikke klart ennÃ¥.');
+        }
+  
+        const srcW = video.videoWidth;
+        const srcH = video.videoHeight;
+        const itemType = String((currentTaskDetail && currentTaskDetail.item_type) || '').trim().toUpperCase();
+        const isFilm = itemType === 'FILM';
+  
+        // BÃ¸ker: raskt og kompakt (kvadratbeskjÃ¦ring funker ofte fint for cover).
+        // Film: prioriter OCR-lesbarhet (ikke kutt kanter) + litt hÃ¸yere opplÃ¸sning/kvalitet.
+        const jpegQuality = isFilm ? 0.78 : 0.65;
+  
+        if (!isFilm) {
+          const side = Math.min(srcW, srcH);
+          const sx = Math.floor((srcW - side) / 2);
+          const sy = Math.floor((srcH - side) / 2);
+  
+          const MAX_SIDE = 1000;
+          const outSide = Math.min(side, MAX_SIDE);
+  
+          const canvas = document.createElement('canvas');
+          canvas.width = outSide;
+          canvas.height = outSide;
+  
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(
+            video,
+            sx, sy, side, side,
+            0, 0, outSide, outSide
+          );
+  
+          return canvas.toDataURL('image/jpeg', jpegQuality);
+        }
+  
+        // Film: behold full ramme, skaler ned slik at lengste side er maks 1600px.
+        const MAX_LONG_SIDE = 1600;
+        const scale = Math.min(1, MAX_LONG_SIDE / Math.max(srcW, srcH));
+        const outW = Math.max(1, Math.round(srcW * scale));
+        const outH = Math.max(1, Math.round(srcH * scale));
+  
+        const canvas = document.createElement('canvas');
+        canvas.width = outW;
+        canvas.height = outH;
+  
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, outW, outH);
+  
+        return canvas.toDataURL('image/jpeg', jpegQuality);
+      }
+  
+      function addPhotoPreview(label, dataUrl) {
+        const div = document.createElement('div');
+        div.className = 'image-preview-item';
+        div.innerHTML = '<div class="mini"><strong>' + esc(label) + '</strong></div><img src="' + dataUrl + '">';
+        photoPreviewList.appendChild(div);
+      }
+  
+      function addExistingPhotoPreview(label, url) {
+        const div = document.createElement('div');
+        div.className = 'image-preview-item';
+        div.innerHTML = '<div class="mini"><strong>' + esc(label) + '</strong></div><img src="' + esc(url) + '">';
+        photoPreviewList.appendChild(div);
+      }
+  
+      if (photoCameraSelect) {
+        refreshPhotoCameraDevices(getSavedPhotoCameraId()).catch(function(err) {
+          console.log('Kameraliste ikke tilgjengelig ennÃ¥:', err);
+        });
+
+        photoCameraSelect.addEventListener('change', async function() {
+          savePhotoCameraId(photoCameraSelect.value || '');
+
+          if (cameraMode !== 'photo' || !photoStream) return;
+
+          try {
+            statusEl.textContent = 'Bytter kamera â€¦';
+            await startPhotoCamera();
+          } catch (err) {
+            console.error(err);
+            alert('Kunne ikke bytte kamera: ' + cameraErrorText(err));
+          }
+        });
+      }
+
+      startPhotoCameraBtn.addEventListener('click', async function() {
+        try {
+          await startPhotoCamera();
+        } catch (err) {
+          console.error(err);
+          alert('Kunne ikke starte kamera: ' + cameraErrorText(err));
+        }
+      });
+  
+      stopPhotoCameraBtn.addEventListener('click', function() {
+        if (photoStream) {
+          photoStream.getTracks().forEach(function(track) {
+            try { track.stop(); } catch (_) {}
+          });
+          photoStream = null;
+        }
+  
+        if (cameraMode === 'photo' && video && video.srcObject) {
+          video.srcObject = null;
+        }
+  
+        setCameraMode('idle');
+        updateCameraButtons();
+        statusEl.textContent = 'Kamera stoppet.';
+      });
+  
+      function finalizeCurrentPhotoTaskAndGoNext() {
+        if (!currentTaskDetail) return;
+  
+        if (photoSaveInFlight) {
+          statusEl.textContent = 'Venter pÃ¥ at forrige bilde skal lagres â€¦';
+          return;
+        }
+  
+        const itemType = String(currentTaskDetail.item_type || '').trim().toUpperCase();
+        if (itemType === 'FILM') {
+          if (getNextMissingPhotoSlot(currentTaskDetail)) {
+            alert('Ta forside + bakside fÃ¸r du gÃ¥r videre til neste film.');
+            return;
+          }
+        } else {
+          if (currentPhotoShots.length < 1) {
+            alert('Ta minst ett bilde fÃ¸r du gÃ¥r videre til neste bok.');
+            return;
+          }
+        }
+  
+        const photoTaskRow = currentTaskDetail.row;
+        setWorkerBusy(true, 'Ferdigstiller fotooppgave â€¦');
+  
+        google.script.run
+          .withSuccessHandler(function() {
+            if (itemType === 'FILM') {
+              google.script.run
+                .withFailureHandler(function(err) {
+                  console.error('Filmberiking feilet for RAW_v2 rad ' + photoTaskRow, err);
+                })
+                .FILM_PIPE_runForRawRow(photoTaskRow, { overwrite: false, lang: 'no' });
+            }
+            setWorkerBusy(false);
+            currentTaskIndex++;
+            loadTaskSummary();
+            showWorkerForCurrentTask();
+          })
+          .withFailureHandler(function(err) {
+            setWorkerBusy(false);
+            console.error(err);
+            alert('Feil ved ferdigstilling av fotooppgave: ' + (err && err.message ? err.message : err));
+            updateCapturePhotoButtonState();
+          })
+          .BB_finalizePhotoTask(SELLER, photoTaskRow, currentPhotoShots.length);
+      }
+  
+      capturePhotoBtn.addEventListener('click', function() {
+        if (!currentTaskDetail) return;
+  
+        if (photoSaveInFlight) {
+          statusEl.textContent = 'Venter pÃ¥ at forrige bilde skal lagres â€¦';
+          return;
+        }
+  
+        const targetCol = getNextMissingPhotoSlot(currentTaskDetail);
+        if (!targetCol) {
+          alert('Alle bildespor er allerede fylt.');
+          return;
+        }
+  
+        if (!photoStream) {
+          alert('Start kamera fÃ¸rst.');
+          return;
+        }
+  
+        let dataUrl;
+        try {
+          dataUrl = captureCurrentFrameDataUrl();
+        } catch (err) {
+          console.error(err);
+          alert('Kunne ikke ta bilde: ' + (err && err.message ? err.message : err));
+          statusEl.textContent = 'Kunne ikke ta bilde.';
+          return;
+        }
+  
+        const approxBytes = estimateDataUrlBytes(dataUrl);
+        const itemType = String(currentTaskDetail.item_type || '').trim().toUpperCase();
+        const MAX_BYTES = (itemType === 'FILM')
+          ? (2.8 * 1024 * 1024)
+          : (1.8 * 1024 * 1024);
+  
+        if (approxBytes > MAX_BYTES) {
+          alert('Bildet ble for stort. PrÃ¸v igjen, eller senk kvalitet/opplÃ¸sning.');
+          statusEl.textContent = 'Bildet ble for stort.';
+          return;
+        }
+  
+        photoSaveInFlight = true;
+        updateCapturePhotoButtonState();
+        statusEl.textContent = 'Lagrer bilde for ' + getPhotoSlotLabel(targetCol).toLowerCase() + ' â€¦';
+  
+        google.script.run
+          .withSuccessHandler(function(res) {
+            const savedCol = (res && res.column) ? res.column : targetCol;
+            const savedUrl = (res && res.url) ? res.url : '';
+  
+            currentTaskDetail[savedCol] = savedUrl;
+  
+            currentPhotoShots.push({
+              column: savedCol,
+              url: savedUrl,
+              name: (res && res.name) ? res.name : ''
+            });
+  
+            addPhotoPreview(getPhotoSlotLabel(savedCol), dataUrl);
+            updatePhotoCount();
+  
+            photoSaveInFlight = false;
+  
+            const nextMissingSlot = getNextMissingPhotoSlot(currentTaskDetail);
+            const itemType = String(currentTaskDetail.item_type || '').trim().toUpperCase();
+
+            if (!nextMissingSlot) {
+              const total = getPhotoSlots().length;
+              if (itemType === 'FILM') {
+                statusEl.textContent = 'Bakside lagret. Ferdigstiller film â€¦';
+                updateCapturePhotoButtonState();
+                finalizeCurrentPhotoTaskAndGoNext();
+                return;
+              }
+
+              statusEl.textContent = total + ' bilder lagret. GÃ¥r til neste bok â€¦';
+              updateCapturePhotoButtonState();
+              finalizeCurrentPhotoTaskAndGoNext();
+              return;
+            }
+  
+            statusEl.textContent = 'Bilde lagret: ' + getPhotoSlotLabel(savedCol) + '.';
+            updateCapturePhotoButtonState();
+          })
+          .withFailureHandler(function(err) {
+            console.error(err);
+            alert('Feil ved lagring av bilde: ' + (err && err.message ? err.message : err));
+            statusEl.textContent = 'Feil ved lagring av bilde.';
+            photoSaveInFlight = false;
+            updateCapturePhotoButtonState();
+          })
+          .BB_savePhotoForRow(
+            SELLER,
+            currentTaskDetail.row,
+            dataUrl,
+            targetCol
+          );
+      });
+  
+      nextPhotoBtn.addEventListener('click', function() {
+        finalizeCurrentPhotoTaskAndGoNext();
+      });
+  
+      skipPhotoBtn.addEventListener('click', function() {
+        if (!currentTaskDetail) return;
+  
+        if (photoSaveInFlight) {
+          alert('Vent til forrige bilde er ferdig lagret.');
+          return;
+        }
+  
+        google.script.run
+          .withSuccessHandler(function() {
+            stopCamera();
+            currentTaskIndex++;
+            loadTaskSummary();
+            showWorkerForCurrentTask();
+          })
+          .withFailureHandler(function(err) {
+            console.error(err);
+            alert('Feil ved hopping over fotooppgave: ' + (err && err.message ? err.message : err));
+          })
+          .BB_skipPhotoTask(SELLER, currentTaskDetail.row);
+      });
+  
+      finishPhotoBtn.addEventListener('click', function() {
+        stopCamera();
+        workerPanel.classList.add('hidden');
+        setTab('tasks');
+      });
+  
+      saveMetaNextBtn.addEventListener('click', function() {
+        if (!currentTaskDetail) return;
+  
+        google.script.run
+          .withSuccessHandler(function() {
+            currentTaskIndex++;
+            loadTaskSummary();
+            showWorkerForCurrentTask();
+          })
+          .withFailureHandler(function(err) {
+            console.error(err);
+            alert('Feil ved lagring av metadata.');
+          })
+          .BB_saveMetadataTask(
+            SELLER,
+            currentTaskDetail.row,
+            metaAuthorsInput.value,
+            metaTitleInput.value,
+            metaYearInput.value
+          );
+      });
+  
+      finishMetaBtn.addEventListener('click', function() {
+        workerPanel.classList.add('hidden');
+        setTab('tasks');
+      });
+  
+      savePriceNextBtn.addEventListener('click', function() {
+        if (!currentTaskDetail) return;
+  
+        google.script.run
+          .withSuccessHandler(function() {
+            currentTaskIndex++;
+            loadTaskSummary();
+            showWorkerForCurrentTask();
+          })
+          .withFailureHandler(function(err) {
+            console.error(err);
+            alert('Feil ved lagring av pris.');
+          })
+          .BB_savePriceTask(
+            SELLER,
+            currentTaskDetail.row,
+            taskPriceInput.value
+          );
+      });
+  
+      finishPriceBtn.addEventListener('click', function() {
+        workerPanel.classList.add('hidden');
+        setTab('tasks');
+      });
+  
+      saveControlNextBtn.addEventListener('click', function() {
+        if (!currentTaskDetail) return;
+  
+        google.script.run
+          .withSuccessHandler(function() {
+            currentTaskIndex++;
+            loadTaskSummary();
+            showWorkerForCurrentTask();
+          })
+          .withFailureHandler(function(err) {
+            console.error(err);
+            alert('Feil ved lagring av kontrolltekst.');
+          })
+          .BB_saveControlTask(
+            SELLER,
+            currentTaskDetail.row,
+            controlIntroText.value,
+            controlAuthorText.value,
+            false
+          );
+      });
+  
+      approveControlNextBtn.addEventListener('click', function() {
+        if (!currentTaskDetail) return;
+  
+        google.script.run
+          .withSuccessHandler(function() {
+            currentTaskIndex++;
+            loadTaskSummary();
+            showWorkerForCurrentTask();
+          })
+          .withFailureHandler(function(err) {
+            console.error(err);
+            alert('Feil ved godkjenning av kontrolloppgave.');
+          })
+          .BB_saveControlTask(
+            SELLER,
+            currentTaskDetail.row,
+            controlIntroText.value,
+            controlAuthorText.value,
+            true
+          );
+      });
+  
+      finishControlBtn.addEventListener('click', function() {
+        workerPanel.classList.add('hidden');
+        setTab('tasks');
+      });
+  
+      saveManualIsbn10Btn.addEventListener('click', function() {
+        const manual = (document.getElementById('isbn10Manual').value || '')
+          .trim()
+          .toUpperCase();
+  
+        if (!manual) {
+          statusEl.textContent = IS_MUSIC_MODE
+            ? 'Skriv inn strekkode fÃ¸rst.'
+            : 'Skriv inn ISBN-10 fÃ¸rst.';
+          return;
+        }
+  
+        if (!IS_MUSIC_MODE && !isValidIsbn10(manual)) {
+          statusEl.textContent = 'Ugyldig ISBN-10.';
+          return;
+        }
+  
+        saveBookRegistration('', manual);
+      });
+
+      window.addEventListener('beforeunload', function() {
+        stopCamera({ silent: true });
+      });
+  
+      startBtn.addEventListener('click', startCamera);
+      stopBtn.addEventListener('click', stopCamera);
+  
+      if (IS_MUSIC_MODE) {
+        setFormatButton('LP');
+      } else {
+        setFormatButton('Pocket');
+        if (itemTypeSelect) {
+          setItemTypeUI(itemTypeSelect.value || 'BOOK');
+        } else {
+          setItemTypeUI('BOOK');
+        }
+      }
+  
+      loadTaskSummary();
+      setTab('tasks');
+    <\/script>
+  </body>
+</html>
+  

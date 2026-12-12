@@ -1,0 +1,1902 @@
+﻿<!--
+  Babel B - Lookup_App.html
+
+  Formal
+  - Web-app UI (HtmlService) for oppslag av ISBN/strekoder mot arket RAW_v2.
+  - Stotter preflight (eksterne kilder) for manglende treff, og kontrollerte append-
+    operasjoner til inbox-ark (ingen direkte skriving til RAW_v2 fra klienten).
+
+  Moduser
+  - BOOK: RAW_v2-oppslag, evt. Google Books-preflight. Intake sendes til SCANS_INBOX.
+    Server: LOOKUP_lookupBatch / LOOKUP_lookupBatchV2 / LOOKUP_appendPreflightBooksToScansInbox
+  - FILM: RAW_v2-oppslag, evt. UPCitemdb-preflight. Intake sendes til SCANS_FILM_INBOX.
+    Server: LOOKUP_lookupBatch / LOOKUP_filmPreflightBatch / LOOKUP_appendFilmIntake
+  - MUSIC: RAW_v2-oppslag, evt. Discogs-preflight. Nye OK sendes til SCANS_MUSIC_INBOX.
+    Server: LOOKUP_lookupBatch / LOOKUP_discogsPreflightBatch / LOOKUP_appendMissing
+
+  Vedlikehold
+  - Denne filen er primart UI. Feltmapping, validering og skriving til ark skjer i
+    Apps Script (.js/.gs) via google.script.run.
+-->
+<!doctype html>
+<!--
+  ðŸ”Ž Babel B â€” Lookup_App.html
+
+  Klientgrensesnitt for RAW_v2-oppslag, preflight og intake til
+  SCANS_INBOX / SCANS_MUSIC_INBOX.
+
+  Merk:
+  - Ingen direkte skriving til RAW_v2.
+  - Bok-intake gÃ¥r via LOOKUP_appendPreflightBooksToScansInbox.
+  - Musikk bruker eksisterende musikkflyt.
+  - Intern arkitektur dokumenteres i .gs/.js-filene, ikke i HTML.
+-->
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: Arial, sans-serif; margin: 12px; background: #f7f7f7; }
+    h1 { font-size: 20px; margin: 0 0 12px; }
+    .card { background: white; border-radius: 10px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 4px #0002; }
+    input, select, textarea, button { font-size: 16px; box-sizing: border-box; }
+    input, select, textarea { width: 100%; padding: 8px; margin: 4px 0 8px; }
+    button { padding: 10px 12px; margin: 4px 4px 4px 0; border: 0; border-radius: 8px; background: #222; color: white; }
+    button.secondary { background: #666; }
+    button.danger { background: #a33; }
+    video { width: 100%; max-height: 260px; background: #111; border-radius: 8px; object-fit: contain; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ok { color: #087a08; font-weight: bold; }
+    .bad { color: #b00020; font-weight: bold; }
+    .muted { color: #777; }
+    .item { border-top: 1px solid #ddd; padding: 8px 0; }
+    .small { font-size: 13px; }
+
+    .mode-row {
+      display: flex;
+      gap: 8px;
+      margin: 8px 0 4px;
+    }
+
+    .mode-pill {
+      flex: 1;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 10px;
+      background: #fafafa;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .mode-pill input {
+      width: auto;
+      margin-right: 6px;
+    }
+
+    .mode-note {
+      margin-top: 6px;
+    }
+    .scan-flash {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 180, 70, 0.32);
+      color: white;
+      font-size: 34px;
+      font-weight: bold;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      pointer-events: none;
+      text-shadow: 0 2px 8px #0008;
+    }
+
+    .scan-flash.show {
+      display: flex;
+      animation: scanFlashAnim 420ms ease-out;
+    }
+
+    @keyframes scanFlashAnim {
+      0%   { opacity: 0; }
+      20%  { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* Babel B â€“ litt stÃ¸rre berÃ¸ringsflater for raskere innlegging */
+html {
+  font-size: 19px;
+}
+
+body {
+  font-size: 1rem;
+}
+
+button,
+input,
+textarea {
+  font-size: 1.1rem !important;
+  padding: 0.95rem 1rem !important;
+  min-height: 3.2rem;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+select {
+  width: 100%;
+  min-height: 3.2rem;
+  margin: 4px 0 8px;
+  padding: 0.7rem 0.9rem;
+  font-size: 1.1rem !important;
+  box-sizing: border-box;
+
+  background-color: #fff;
+  color: #111;
+
+  border: 1px solid #777;
+  border-radius: 8px;
+}
+
+select:disabled {
+  background-color: #ddd !important;
+  color: #777 !important;
+  -webkit-text-fill-color: #777;
+  opacity: 0.7 !important;
+  cursor: not-allowed;
+}
+
+button {
+  font-weight: 800;
+}
+
+.card {
+  padding: 1rem !important;
+  margin-bottom: 1rem;
+}
+
+.card h3 {
+  font-size: 1.15rem;
+  margin-bottom: 0.7rem;
+}
+
+.mode-pill input {
+  min-height: auto;
+  padding: 0 !important;
+}
+  </style>
+  <script src="config.js"></script>
+  <script src="gas-runner.js"></script>
+</head>
+<body>
+  <h1>ðŸ”Ž Babel B RAW-oppslag</h1>
+  <div id="scanFlash" class="scan-flash">âœ“ SCANNET</div>
+
+  <div class="card">
+    <div class="small muted">Oppslagstype</div>
+    <div class="mode-row">
+      <label class="mode-pill">
+        <input type="radio"
+              name="lookupMode"
+              value="BOOK"
+              checked
+              onchange="updateModeUI(); saveIntakeDraft()">
+        Bok
+      </label>
+      <label class="mode-pill">
+        <input type="radio"
+              name="lookupMode"
+              value="MUSIC"
+              onchange="updateModeUI(); saveIntakeDraft()">
+        Musikk
+      </label>
+      <label class="mode-pill">
+        <input type="radio"
+              name="lookupMode"
+              value="FILM"
+              onchange="updateModeUI(); saveIntakeDraft()">
+        Film
+      </label>
+    </div>
+    <div id="modeNote" class="small muted mode-note">
+      Bokmodus sÃ¸ker pÃ¥ ISBN, viser mulige nye eksemplarer og sender nye kandidater til SCANS_INBOX.
+    </div>
+  </div>
+
+  <div class="card">
+    <video id="video" muted playsinline></video>
+    <button onclick="startCamera()">Start kamera</button>
+    <button class="secondary" onclick="stopCamera()">Stopp kamera</button>
+    <div id="cameraStatus" class="small muted"></div>
+  </div>
+
+  <div class="card">
+    <h3 id="codeInputTitle">Legg til ISBN manuelt</h3>
+    <input id="isbnInput" type="text" inputmode="numeric" placeholder="ISBN13 / ISBN10">
+    <button id="addCodeBtn" onclick="addIsbn()">Legg til ISBN</button>
+  </div>
+
+  <div class="card">
+    <h3>Legg til manuelt sÃ¸k</h3>
+    <input id="authorsInput" placeholder="Forfatter / artist">
+    <input id="titleInput" placeholder="Tittel">
+    <input id="publisherInput" placeholder="Forlag">
+    <input id="yearInput" placeholder="Ã…r">
+    <button id="addManualBtn" onclick="addManual()">Legg til forfatter/tittel/forlag/Ã¥r</button>
+  </div>
+
+  <div class="card">
+    <h3 id="defaultsTitle">Standardverdier til SCANS_INBOX</h3>
+
+    <div class="row">
+      <div>
+        <label>Format</label>
+        <select id="format">
+          <option>Innbundet</option>
+          <option>Pocket</option>
+        </select>
+      </div>
+      <div>
+        <label>Pris</label>
+        <input id="price" value="179">
+      </div>
+    </div>
+
+    <label>Kassekode</label>
+    <input id="kassekode" placeholder="f.eks. K26-001">
+
+    <label>Lagersted</label>
+    <input id="lagersted" value="Kjeller" placeholder="f.eks. Kjeller">
+
+    <label>Tilstand</label>
+    <select id="condition">
+      <option>Pent brukt</option>
+      <option>Som ny</option>
+      <option>Brukt</option>
+      <option>Slitt</option>
+    </select>
+
+    <label>Tilstandsnotat</label>
+    <input id="condition_note">
+
+    <label>Scanner user</label>
+    <input id="scanner_user">
+
+    <button id="rawLookupBtn" onclick="runLookup()">SÃ¸k i RAW_v2</button>
+    <button id="preflightBtn" class="secondary" onclick="runLookupV2()">SÃ¸k med GB-preflight</button>
+    <button id="appendIntakeBtn" onclick="appendBookIntake()">Send intake til SCANS_INBOX</button>
+    <button id="appendBtn" class="secondary" onclick="appendMissing()">Send nye OK til SCANS_INBOX</button>
+    <button class="danger" onclick="clearAll()">TÃ¸m</button>
+  </div>
+
+  <div class="card">
+    <h3>Status</h3>
+    <div id="summary" class="muted">Ingen sÃ¸k ennÃ¥.</div>
+    <div id="draftStatus" class="small muted"></div>
+  </div>
+
+  <div class="card">
+    <h3>âœ… Treff</h3>
+    <div id="foundList"></div>
+  </div>
+
+  <div class="card">
+    <h3>ðŸ“¥ Nye / manglende / kandidater</h3>
+    <div id="missingList"></div>
+  </div>
+
+<script>
+let items = [];
+let results = [];
+let intakeSessionName = 'lookup_intake_' + Date.now();
+let stream = null;
+let detector = null;
+let lastScan = '';
+let lastScanTs = 0;
+let audioCtx = null;
+let bookScanSequence = 0;
+// Midlertidig av: film sendes rett til SCANS_FILM_INBOX uten oppslag.
+const LOOKUP_FILM_RAW_LOOKUP_ENABLED = false;
+const LOOKUP_FILM_UPCITEMDB_ENABLED = false;
+
+function makeBookScanInstanceId() {
+  bookScanSequence += 1;
+  return 'BOOKSCAN-' + Date.now() + '-' + bookScanSequence + '-' +
+    Math.random().toString(36).slice(2, 8).toUpperCase();
+}
+
+function getLookupMode() {
+  const el = document.querySelector('input[name="lookupMode"]:checked');
+  return el ? el.value : 'BOOK';
+}
+
+function updateModeUI() {
+  const mode = getLookupMode();
+
+  const codeTitle = document.getElementById('codeInputTitle');
+  const codeInput = document.getElementById('isbnInput');
+  const addCodeBtn = document.getElementById('addCodeBtn');
+  const defaultsTitle = document.getElementById('defaultsTitle');
+  const rawLookupBtn = document.getElementById('rawLookupBtn');
+  const preflightBtn = document.getElementById('preflightBtn');
+  const appendBtn = document.getElementById('appendBtn');
+  const appendIntakeBtn = document.getElementById('appendIntakeBtn');
+  const modeNote = document.getElementById('modeNote');
+  const format = document.getElementById('format');
+  const publisherInput = document.getElementById('publisherInput');
+  const kassekodeInput = document.getElementById('kassekode');
+
+  if (mode === 'FILM') {
+    codeTitle.textContent = 'Legg til filmstrekkode manuelt';
+    codeInput.placeholder = 'EAN / UPC';
+    addCodeBtn.textContent = 'Legg til strekkode';
+
+    defaultsTitle.textContent = 'Standardverdier til SCANS_FILM_INBOX';
+    rawLookupBtn.style.display = LOOKUP_FILM_RAW_LOOKUP_ENABLED ? '' : 'none';
+    preflightBtn.style.display = LOOKUP_FILM_RAW_LOOKUP_ENABLED && LOOKUP_FILM_UPCITEMDB_ENABLED ? '' : 'none';
+    preflightBtn.textContent = 'SÃ¸k med film-preflight';
+    appendBtn.style.display = '';
+    appendBtn.textContent = 'Send filmkandidater til SCANS_FILM_INBOX';
+    appendIntakeBtn.style.display = 'none';
+    publisherInput.placeholder = 'Studio / distributÃ¸r, valgfritt';
+    kassekodeInput.placeholder = 'f.eks. FILM-01';
+    document.getElementById('authorsInput').placeholder = 'RegissÃ¸r / skaper';
+    document.getElementById('addManualBtn').textContent = 'Legg til regissÃ¸r/tittel/Ã¥r';
+
+    modeNote.textContent = 'Skann filmstrekkoder, velg format og fyll kassekode. Send deretter direkte til SCANS_FILM_INBOX.';
+
+    format.innerHTML = `
+      <option>DVD</option>
+      <option>Blu-ray</option>
+      <option>4K UHD Blu-ray</option>
+      <option>VHS</option>
+      <option>LaserDisc</option>
+    `;
+  } else if (mode === 'MUSIC') {
+    rawLookupBtn.style.display = '';
+    codeTitle.textContent = 'Legg til barcode / Discogs-ID manuelt';
+    codeInput.placeholder = 'Barcode / Discogs release-ID / Discogs URL';
+    addCodeBtn.textContent = 'Legg til kode';
+
+    defaultsTitle.textContent = 'Standardverdier til SCANS_MUSIC_INBOX';
+    preflightBtn.textContent = 'SÃ¸k med Discogs-preflight';
+    appendBtn.textContent = 'Send nye OK til SCANS_MUSIC_INBOX';
+
+    if (appendIntakeBtn) appendIntakeBtn.style.display = 'none';
+    if (appendBtn) appendBtn.style.display = '';
+    if (preflightBtn) preflightBtn.style.display = '';
+    if (publisherInput) publisherInput.placeholder = 'Label / forlag';
+    if (kassekodeInput) kassekodeInput.placeholder = 'Kassekode, valgfritt for musikk';
+
+    modeNote.textContent = 'Musikkmodus sÃ¸ker pÃ¥ barcode, barcode_list, Discogs-ID og artist/tittel/Ã¥r. Manglende sendes til SCANS_MUSIC_INBOX.';
+    document.getElementById('authorsInput').placeholder = 'Artist';
+    document.getElementById('addManualBtn').textContent = 'Legg til artist/tittel/label/Ã¥r';
+
+    format.innerHTML = `
+      <option></option>
+      <option>LP</option>
+      <option>CD</option>
+      <option>MC</option>
+      <option>7&quot;</option>
+      <option>12&quot;</option>
+    `;
+  } else {
+    rawLookupBtn.style.display = '';
+    codeTitle.textContent = 'Legg til ISBN manuelt';
+    codeInput.placeholder = 'ISBN13 / ISBN10';
+    addCodeBtn.textContent = 'Legg til ISBN';
+
+    defaultsTitle.textContent = 'Standardverdier til SCANS_INBOX';
+    preflightBtn.textContent = 'SÃ¸k med GB-preflight';
+    preflightBtn.style.display = '';
+
+    if (appendIntakeBtn) {
+      appendIntakeBtn.style.display = '';
+      appendIntakeBtn.textContent = 'Send intake til SCANS_INBOX';
+    }
+
+    // Gammel append-knapp skjules i bokmodus slik at vi ikke hopper over RAW-treff.
+    if (appendBtn) appendBtn.style.display = 'none';
+
+    if (publisherInput) publisherInput.placeholder = 'Forlag';
+    if (kassekodeInput) kassekodeInput.placeholder = 'f.eks. K26-001';
+
+    modeNote.textContent = 'Bokmodus sÃ¸ker pÃ¥ ISBN/ISBN10/manuell bok og sender NEW_INTAKE til SCANS_INBOX med kassekode.';
+    document.getElementById('authorsInput').placeholder = 'Forfatter';
+    document.getElementById('addManualBtn').textContent = 'Legg til forfatter/tittel/forlag/Ã¥r';
+
+    format.innerHTML = `
+      <option>Innbundet</option>
+      <option>Pocket</option>
+    `;
+  }
+
+  renderLocal();
+}
+
+function addIsbn() {
+  const inputEl = document.getElementById('isbnInput');
+  const rawValue = inputEl.value.trim();
+
+  if (!rawValue) return;
+
+  const mode = getLookupMode();
+
+  const value = mode === 'BOOK'
+    ? normalizeBarcode(rawValue).toUpperCase()
+    : rawValue.trim();
+
+  if (!value) return;
+
+  const alreadyExists = mode !== 'BOOK' && items.some(item => {
+    const existing = mode === 'BOOK'
+      ? normalizeBarcode(item.raw || item.isbn13 || item.isbn10 || '').toUpperCase()
+      : String(item.raw || item.identifier || item.barcode || '').trim();
+
+    return existing === value;
+  });
+
+  if (alreadyExists) {
+    setSummary('Allerede lagt til: ' + value);
+    inputEl.focus();
+    return;
+  }
+
+  items.push({
+    raw: value,
+    mode: mode,
+    scan_instance_id: mode === 'BOOK' ? makeBookScanInstanceId() : '',
+    format: mode === 'BOOK' || mode === 'FILM'
+      ? document.getElementById('format').value
+      : ''
+  });
+  results = [];
+
+  saveIntakeDraft();
+
+  keepOrClearCodeInputAfterAdd(value, mode);
+  renderLocal();
+}
+
+function keepOrClearCodeInputAfterAdd(value, mode) {
+  const inputEl = document.getElementById('isbnInput');
+  const clean = normalizeBarcode(value).toUpperCase();
+
+  // Ved manuell ISBN10-registrering er det praktisk Ã¥ beholde
+  // forrige ISBN10 i feltet og sette cursor pÃ¥ slutten.
+  if (mode === 'BOOK' && isValidIsbn10(clean)) {
+    inputEl.value = clean;
+    inputEl.focus();
+
+    const end = inputEl.value.length;
+    inputEl.setSelectionRange(end, end);
+
+    return;
+  }
+
+  // Ved ISBN13 er det nyttig med en "kvittering" i feltet siden
+  // verdien ofte skal stÃ¥ igjen. Vi fjerner siste siffer slik at
+  // brukeren ser at koden ble registrert, men er klar for neste scan.
+  if (mode === 'BOOK' && /^\d{13}$/.test(clean)) {
+    inputEl.value = clean.slice(0, -1);
+    inputEl.focus();
+
+    const end = inputEl.value.length;
+    inputEl.setSelectionRange(end, end);
+
+    return;
+  }
+
+  // For ISBN13/strekkode og musikk er dagens oppfÃ¸rsel bedre:
+  // klar for neste scan/kode.
+  inputEl.value = '';
+  inputEl.focus();
+}
+
+function addManual() {
+  const mode = getLookupMode();
+
+  const authors = document.getElementById('authorsInput').value.trim();
+  const title = document.getElementById('titleInput').value.trim();
+  const publisher = document.getElementById('publisherInput').value.trim();
+  const year = document.getElementById('yearInput').value.trim();
+
+  if (mode === 'FILM') {
+    if (!title || !year) {
+      alert('Fyll tittel og Ã¥r. RegissÃ¸r kan stÃ¥ tom hvis den er ukjent.');
+      return;
+    }
+
+    items.push({
+      mode: mode,
+      creator: authors,
+      title: title,
+      studio: publisher,
+      year: year,
+      format: document.getElementById('format').value
+    });
+  } else if (mode === 'MUSIC') {
+    if (!authors || !title || !year) {
+      alert('Fyll artist, tittel og Ã¥r.');
+      return;
+    }
+
+    items.push({
+      mode: mode,
+      artist: authors,
+      creator: authors,
+      authors: authors,
+      title: title,
+      label: publisher,
+      publisher: publisher,
+      year: year,
+      format: document.getElementById('format').value
+    });
+  } else {
+    if (!authors || !title || !publisher || !year) {
+      alert('Fyll forfatter, tittel, forlag og Ã¥r.');
+      return;
+    }
+
+    items.push({
+      mode: mode,
+      authors: authors,
+      title: title,
+      publisher: publisher,
+      forlag: publisher,
+      year: year,
+      scan_instance_id: makeBookScanInstanceId(),
+      format: document.getElementById('format').value
+    });
+  }
+
+  results = [];
+
+  saveIntakeDraft();
+
+  document.getElementById('authorsInput').value = '';
+  document.getElementById('titleInput').value = '';
+  document.getElementById('publisherInput').value = '';
+  document.getElementById('yearInput').value = '';
+
+  renderLocal();
+}
+
+function runLookup() {
+  if (getLookupMode() === 'FILM' && !LOOKUP_FILM_RAW_LOOKUP_ENABLED) {
+    renderLocal();
+    return;
+  }
+  if (!items.length) {
+    alert('Ingen input.');
+    return;
+  }
+
+  setSummary('SÃ¸ker i RAW_v2 â€¦');
+
+  google.script.run
+    .withSuccessHandler(res => {
+      results = res.results || [];
+      renderResults(res);
+    })
+    .withFailureHandler(err => {
+      alert(err.message || err);
+      setSummary('Feil ved sÃ¸k.');
+    })
+    .LOOKUP_lookupBatch(items, { mode: getLookupMode() });
+}
+
+function runLookupV2() {
+  if (!items.length) {
+    alert('Ingen input.');
+    return;
+  }
+
+  const mode = getLookupMode();
+
+  if (mode === 'FILM') {
+    if (!LOOKUP_FILM_RAW_LOOKUP_ENABLED || !LOOKUP_FILM_UPCITEMDB_ENABLED) {
+      runLookup();
+      return;
+    }
+    setSummary('SÃ¸ker i RAW_v2 + UPCitemdb for ukjente filmstrekkoder â€¦');
+
+    google.script.run
+      .withSuccessHandler(function(rawRes) {
+        const rawResults = rawRes.results || [];
+        const existing = rawResults.filter(function(r) { return r.found; });
+        const missing = rawResults.filter(function(r) { return !r.found; }).map(function(r) { return r.input; });
+
+        if (!missing.length) {
+          results = rawResults;
+          renderFilmResults({ mode: 'FILM', count: rawRes.count, existing: existing, product_matches: [], no_match: [] });
+          return;
+        }
+
+        google.script.run
+          .withSuccessHandler(function(filmRes) {
+            const external = filmRes.results || [];
+            const productMatches = external.filter(function(r) { return r.found && r.film; }).map(function(r) {
+              const film = r.film || {};
+              return {
+                status: 'NEW_FILM_PRODUCT',
+                input: r.input || {},
+                meta: {
+                  barcode: film.barcode || '',
+                  title: film.title || '',
+                  brand: film.brand || '',
+                  description: film.description || '',
+                  category: film.category || '',
+                  image_url: film.image_url || '',
+                  release_source_type: film.source_type || 'UPCITEMDB',
+                  release_source_url: film.source_url || '',
+                  release_source_id: film.source_id || ''
+                }
+              };
+            });
+            const noMatch = external.filter(function(r) { return !r.found; }).map(function(r) {
+              return {
+                status: 'NEW_NO_MATCH',
+                input: r.input || {},
+                reason: r.error || 'Ikke funnet i UPCitemdb'
+              };
+            });
+
+            results = []
+              .concat(existing.map(function(r) {
+                return { status: 'EXISTING', found: true, input: r.input, match: r.match };
+              }))
+              .concat(productMatches)
+              .concat(noMatch);
+
+            renderFilmResults({
+              mode: 'FILM',
+              count: rawRes.count,
+              existing: existing,
+              product_matches: productMatches,
+              no_match: noMatch
+            });
+          })
+          .withFailureHandler(function(err) {
+            alert(err.message || err);
+            setSummary('Feil ved film-preflight.');
+          })
+          .LOOKUP_filmPreflightBatch(missing, { mode: 'FILM' });
+      })
+      .withFailureHandler(function(err) {
+        alert(err.message || err);
+        setSummary('Feil ved RAW-oppslag for film.');
+      })
+      .LOOKUP_lookupBatch(items, { mode: 'FILM' });
+
+    return;
+  }
+
+  if (mode === 'BOOK') {
+    setSummary('SÃ¸ker i RAW_v2 + Google Books for manglende â€¦');
+
+    google.script.run
+      .withSuccessHandler(res => {
+        results = res.results || [];
+        renderResults(res);
+      })
+      .withFailureHandler(err => {
+        alert(err.message || err);
+        setSummary('Feil ved GB-preflight.');
+      })
+      .LOOKUP_lookupBatchV2(items);
+
+    return;
+  }
+
+  setSummary('SÃ¸ker i RAW_v2 + Discogs for manglende musikk â€¦');
+
+  google.script.run
+    .withSuccessHandler(rawRes => {
+      const rawResults = rawRes.results || [];
+      const existing = rawResults.filter(r => r.found);
+      const missing = rawResults.filter(r => !r.found).map(r => r.input);
+
+      if (!missing.length) {
+        results = rawResults;
+        renderResults(rawRes);
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(discogsRes => {
+          const dres = discogsRes.results || [];
+
+          const newOk = dres
+            .filter(r => r.found && r.discogs)
+            .map(r => {
+              const d = r.discogs || {};
+              return {
+                status: 'NEW_OK',
+                label: 'DISCOGS-TREFF',
+                input: r.input || {},
+                meta: {
+                  barcode: d.barcode || '',
+                  barcode_list: d.barcode_list || '',
+                  discogs_release_id: d.discogs_release_id || '',
+                  discogs_url: d.discogs_url || '',
+                  artist: d.artist || '',
+                  authors: d.artist || '',
+                  creator: d.artist || '',
+                  title: d.title || '',
+                  display_title: d.title || '',
+                  label: d.label || '',
+                  publisher: d.label || '',
+                  catno: d.catno || '',
+                  year: d.year || '',
+                  country: d.country || '',
+                  format_discogs: d.format_discogs || '',
+                  genres: d.genres || '',
+                  styles: d.styles || '',
+                  tracklist: d.tracklist || '',
+                  isbn: d.barcode || d.discogs_release_id || ''
+                }
+              };
+            });
+
+          const newNoMatch = dres
+            .filter(r => !r.found)
+            .map(r => ({
+              status: 'NEW_NO_MATCH',
+              input: r.input || {},
+              reason: r.error || 'Ikke funnet i Discogs'
+            }));
+
+          const combined = {
+            ok: true,
+            mode: 'MUSIC',
+            count: rawRes.count || items.length,
+            groups: {
+              existing: existing,
+              new_ok: newOk,
+              new_partial: [],
+              new_no_match: newNoMatch,
+              errors: []
+            },
+            results: []
+          };
+
+          combined.results = []
+            .concat(existing.map(r => ({
+              status: 'EXISTING',
+              found: true,
+              input: r.input,
+              match: r.match
+            })))
+            .concat(newOk)
+            .concat(newNoMatch);
+
+          results = combined.results;
+          renderResultsV2(combined);
+        })
+        .withFailureHandler(err => {
+          alert(err.message || err);
+          setSummary('Feil ved Discogs-preflight.');
+        })
+        .LOOKUP_discogsPreflightBatch(missing, { mode: 'MUSIC' });
+    })
+    .withFailureHandler(err => {
+      alert(err.message || err);
+      setSummary('Feil ved RAW-oppslag.');
+    })
+    .LOOKUP_lookupBatch(items, { mode: 'MUSIC' });
+}
+
+function appendMissing() {
+  const mode = getLookupMode();
+
+  if (mode === 'FILM') {
+    appendFilmIntake();
+    return;
+  }
+
+  const appendableStatuses = mode === 'MUSIC'
+    ? [
+        'NEW_OK',
+        'NEW_GB_OK',
+        'NEW_NB_OK'
+      ]
+    : [
+        'NEW_OK',
+        'NEW_GB_OK',
+        'NEW_NB_OK',
+        'NEW_PARTIAL',
+        'NEW_GB_PARTIAL',
+        'NEW_NB_PARTIAL',
+        'NEW_VALID_ISBN_NO_GB',
+        'NEW_MANUAL_NO_ISBN'
+      ];
+
+  const missing = results
+    .filter(r => appendableStatuses.indexOf(r.status) !== -1)
+    .map(r => {
+      const input = r.input || {};
+      const meta = r.meta || {};
+
+      if (mode === 'MUSIC') {
+        return {
+          mode: 'MUSIC',
+          raw: input.raw || meta.barcode || meta.discogs_release_id || '',
+          barcode: meta.barcode || input.barcode || input.identifier || '',
+          barcode_list: meta.barcode_list || '',
+          discogs_release_id: meta.discogs_release_id || input.discogs_release_id || '',
+          discogs_url: meta.discogs_url || '',
+          artist: meta.artist || meta.creator || meta.authors || input.artist || input.creator || '',
+          creator: meta.creator || meta.artist || input.creator || input.artist || '',
+          title: meta.title || meta.display_title || input.title || '',
+          label: meta.label || meta.publisher || '',
+          catno: meta.catno || '',
+          year: meta.year || input.year || '',
+          country: meta.country || '',
+          format_discogs: meta.format_discogs || '',
+          genres: meta.genres || '',
+          styles: meta.styles || '',
+          tracklist: meta.tracklist || ''
+        };
+      }
+
+      const isbn = String(
+        meta.isbn ||
+        r.isbn ||
+        input.isbn13 ||
+        input.isbn10 ||
+        input.raw ||
+        ''
+      ).trim();
+
+      return {
+        mode: 'BOOK',
+        raw: input.raw || isbn,
+        isbn13: input.isbn13 || (/^\d{13}$/.test(isbn) ? isbn : ''),
+        isbn10: input.isbn10 || (/^\d{9}[\dXx]$/.test(isbn) ? isbn : ''),
+        authors: input.authors || meta.authors || '',
+        title: input.title || meta.display_title || meta.title || '',
+        year: input.year || meta.year || ''
+      };
+    });
+
+  if (!missing.length) {
+    alert(mode === 'MUSIC'
+      ? 'Ingen nye Discogs-treff Ã¥ sende.'
+      : 'Ingen nye bokkandidater Ã¥ sende.'
+    );
+    return;
+  }
+
+  const options = {
+    mode: mode,
+    format: document.getElementById('format').value,
+    format_manual: mode === 'MUSIC' ? document.getElementById('format').value : '',
+    price_nok: document.getElementById('price').value,
+    condition: document.getElementById('condition').value,
+    condition_note: document.getElementById('condition_note').value,
+    scanner_user: document.getElementById('scanner_user').value,
+    seller: 'BABELB',
+    pickup_location: 'Askeladdveien 20',
+    pickup_window: 'Etter avtale'
+  };
+
+  google.script.run
+    .withSuccessHandler(res => {
+      const target = mode === 'MUSIC' ? 'SCANS_MUSIC_INBOX' : 'SCANS_INBOX';
+      alert('Lagt til i ' + target + ': ' + res.appended + '\nHoppet over eksisterende: ' + res.skipped_existing);
+    })
+    .withFailureHandler(err => alert(err.message || err))
+    .LOOKUP_appendMissing(missing, options);
+}
+
+function appendFilmIntake() {
+  if (!items.length) {
+    alert('Ingen filmkandidater Ã¥ sende.');
+    return;
+  }
+
+  const format = document.getElementById('format').value;
+  const kassekode = document.getElementById('kassekode').value.trim();
+  if (!format) {
+    alert('Velg filmformat fÃ¸rst.');
+    return;
+  }
+  if (!kassekode) {
+    alert('Fyll kassekode fÃ¸r filmene sendes til SCANS_FILM_INBOX.');
+    return;
+  }
+
+  const filmItems = items.map(function(item) {
+    const itemCode = String(item.raw || item.barcode || item.identifier || '');
+    const itemManual = [item.creator, item.title, item.year]
+      .map(function(v) { return String(v || '').trim().toLowerCase(); })
+      .join('|');
+
+    const result = (results || []).find(function(r) {
+      const input = r.input || {};
+      const inputCode = String(input.raw || input.barcode || input.identifier || '');
+      if (itemCode && inputCode) return itemCode === inputCode;
+
+      const inputManual = [input.creator, input.title, input.year]
+        .map(function(v) { return String(v || '').trim().toLowerCase(); })
+        .join('|');
+      return itemManual !== '||' && itemManual === inputManual;
+    }) || null;
+
+    const match = result && result.match ? result.match : {};
+    const meta = result && result.meta ? result.meta : {};
+    return {
+      mode: 'FILM',
+      raw: item.raw || item.barcode || '',
+      barcode: item.barcode || meta.barcode || match.barcode || item.raw || '',
+      format: item.format || match.format || format,
+      format_manual: item.format || match.format || format,
+      title: item.title || meta.title || match.title || '',
+      title_manual: item.title || meta.title || match.title || '',
+      original_title_manual: item.original_title || match.original_title || '',
+      creator: item.creator || match.creator || '',
+      creator_manual: item.creator || match.creator || '',
+      year: item.year || match.year || '',
+      year_manual: item.year || match.year || '',
+      release_source_type: meta.release_source_type || match.release_source_type || '',
+      release_source_url: meta.release_source_url || match.release_source_url || '',
+      release_source_id: meta.release_source_id || match.release_source_id || '',
+      catalog_number: match.catalog_number || match.catalog_no || '',
+      region_code: match.region_code || '',
+      video_standard: match.video_standard || ''
+    };
+  });
+
+  const options = {
+    mode: 'FILM',
+    session_name: intakeSessionName.replace('lookup_intake_', 'lookup_film_'),
+    format: format,
+    format_manual: format,
+    price_nok: document.getElementById('price').value,
+    kassekode: kassekode,
+    condition: document.getElementById('condition').value,
+    condition_note: document.getElementById('condition_note').value,
+    scanner_user: document.getElementById('scanner_user').value,
+    seller: 'BABELB',
+    pickup_location: 'Askeladdveien 20',
+    pickup_window: 'Etter avtale'
+  };
+
+  setSummary('Sender filmkandidater til SCANS_FILM_INBOX â€¦');
+  google.script.run
+    .withSuccessHandler(function(res) {
+      alert(
+        'Lagt til i SCANS_FILM_INBOX: ' + (res.appended || 0) +
+        '\nHoppet over i samme sesjon: ' + (res.skipped_existing || 0) +
+        '\n\nSkrev til regneark: ' + (res.target_spreadsheet_name || '?') +
+        '\nArk: ' + (res.target_sheet_name || '?') +
+        '\nSiste rad etter skriving: ' + (res.target_last_row || '?')
+      );
+      setSummary('Film-intake sendt. Session: ' + (res.session_name || '') +
+        ' Â· Marker raden(e) i SCANS_FILM_INBOX og kjÃ¸r filmimport til RAW_v2 fÃ¸r foto.');
+
+      // Fotoappen leser RAW_v2. Derfor skal lenken vises etter intake,
+      // men fÃ¸rst brukes etter at Film_Raw_Import er kjÃ¸rt.
+      var photoUrl = new URL(window.location.href);
+      photoUrl.search = '?app=photo&seller=BABELB';
+      var summary = document.getElementById('summary');
+      var link = document.createElement('a');
+      link.href = photoUrl.toString();
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'Ã…pne Photo_App';
+      link.style.display = 'inline-block';
+      link.style.marginTop = '0.6rem';
+      link.style.fontWeight = '700';
+      summary.appendChild(document.createElement('br'));
+      summary.appendChild(link);
+    })
+    .withFailureHandler(function(err) {
+      alert(err.message || err);
+      setSummary('Feil ved film-intake.');
+    })
+    .LOOKUP_appendFilmIntake(filmItems, options);
+}
+
+function appendBookIntake() {
+  const mode = getLookupMode();
+
+  if (mode !== 'BOOK') {
+    alert('Bruk gammel musikkflyt for musikk forelÃ¸pig.');
+    return;
+  }
+
+  if (!items.length) {
+    alert('Ingen input.');
+    return;
+  }
+
+  if (!Array.isArray(results) || !results.length) {
+    alert('KjÃ¸r preflight-oppslag fÃ¸r du sender intake.');
+    return;
+  }
+
+  if (results.some(function(result) {
+    return result.contract_version !== 'BOOK_INTAKE_V1';
+  })) {
+    alert('KjÃ¸r GB-preflight fÃ¸r du sender bokinntaket.');
+    return;
+  }
+
+  const kassekode = document.getElementById('kassekode').value.trim();
+  const lagersted = document.getElementById('lagersted').value.trim();
+
+  if (!kassekode) {
+    alert('Fyll kassekode fÃ¸r du sender intake til SCANS_INBOX.');
+    return;
+  }
+
+  if (!lagersted) {
+    alert('Fyll lagersted fÃ¸r du sender intake til SCANS_INBOX.');
+    return;
+  }
+
+  const btn = document.getElementById('appendIntakeBtn');
+  setAppendIntakeBusy(true);
+
+  const options = {
+    dry_run: false,
+    auto_pipeline: true,
+    auto_create_authors: true,
+    defer_local_reuse: true,
+    pipeline_version: 'BOOK_INTAKE_V1',
+    session_name: intakeSessionName,
+    batch_mode: 'NEW_INTAKE',
+    barcode_group: inferBarcodeGroupForIntake(),
+    format: document.getElementById('format').value,
+    kassekode: kassekode,
+    lagersted: lagersted,
+    price_nok: document.getElementById('price').value,
+    condition: document.getElementById('condition').value,
+    condition_note: document.getElementById('condition_note').value,
+    scanner_user: document.getElementById('scanner_user').value,
+    seller: 'BABELB',
+    pickup_location: 'Askeladdveien 20',
+    pickup_window: 'Etter avtale'
+  };
+
+  setSummary('Sender intake til SCANS_INBOX â€¦');
+
+  google.script.run
+    .withSuccessHandler(res => {
+      const counts = res && res.counts ? JSON.stringify(res.counts) : '{}';
+      const session = res && res.session_name ? res.session_name : '';
+      const pipeline = res && res.pipeline ? res.pipeline : null;
+      const readinessCounts = pipeline && pipeline.readiness && pipeline.readiness.counts
+        ? JSON.stringify(pipeline.readiness.counts)
+        : '{}';
+      const authorCreated = pipeline && pipeline.author_queue
+        ? Number(pipeline.author_queue.created || 0)
+        : 0;
+      const pipelineWarnings = pipeline && Array.isArray(pipeline.warnings)
+        ? pipeline.warnings
+        : [];
+      const locationRegistration = res && res.location_registration
+        ? res.location_registration
+        : null;
+
+      alert(
+        'Lagt til i SCANS_INBOX: ' + (res.appended || 0) +
+        '\nHoppet over: ' + (res.skipped || 0) +
+        '\nSession: ' + session +
+        '\nPreflight: ' + counts +
+        '\nReadiness: ' + readinessCounts +
+        '\nNye AUTHORS i kÃ¸: ' + authorCreated +
+        (locationRegistration
+          ? '\nLagersted: ' + (locationRegistration.message || locationRegistration.status || 'registrert')
+          : '') +
+        (pipelineWarnings.length ? '\nAdvarsler: ' + pipelineWarnings.join(' | ') : '')
+      );
+
+      const retryItems = Array.isArray(res && res.retry_items)
+        ? res.retry_items
+        : [];
+
+      items = retryItems;
+      results = [];
+
+      document.getElementById('foundList').innerHTML = '';
+      document.getElementById('missingList').innerHTML = '';
+
+      if (retryItems.length === 0) {
+        clearIntakeDraft();
+
+        setSummary(
+          'Sendt til SCANS_INBOX. Session: ' +
+          session +
+          ' Â· Counts: ' +
+          counts
+        );
+      } else {
+        saveIntakeDraft();
+
+        setSummary(
+          'Delvis sendt til SCANS_INBOX. ' +
+          retryItems.length +
+          ' registreringer krever videre kontroll og er beholdt. ' +
+          'Session: ' +
+          session
+        );
+      }
+
+      setAppendIntakeBusy(false);
+    })
+    .withFailureHandler(err => {
+      alert(err.message || err);
+      setSummary('Feil ved intake-send.');
+      setAppendIntakeBusy(false);
+    })
+    .LOOKUP_appendBookPreflightResultsToScansInbox(results, options);
+}
+
+function setAppendIntakeBusy(isBusy) {
+  const btn = document.getElementById('appendIntakeBtn');
+  if (!btn) return;
+
+  btn.disabled = !!isBusy;
+  btn.textContent = isBusy
+    ? 'Sender...'
+    : 'Send intake til SCANS_INBOX';
+}
+
+function inferBarcodeGroupForIntake() {
+  let hasIsbn13 = false;
+  let hasIsbn10 = false;
+  let hasManualNoIsbn = false;
+
+  items.forEach(function(item) {
+    const raw = normalizeBarcode(
+      item.raw ||
+      item.isbn13 ||
+      item.isbn10 ||
+      ''
+    ).toUpperCase();
+
+    if (/^\d{13}$/.test(raw)) {
+      hasIsbn13 = true;
+    } else if (/^\d{9}[\dX]$/.test(raw)) {
+      hasIsbn10 = true;
+    } else {
+      hasManualNoIsbn = true;
+    }
+  });
+
+  if (hasIsbn13) return 'MED_STREKKODE';
+  if (hasIsbn10) return 'MED_ISBN10';
+  if (hasManualNoIsbn) return 'UTEN_ISBN';
+
+  return '';
+}
+
+function clearAll() {
+  items = [];
+  results = [];
+  clearIntakeDraft();
+
+  renderLocal();
+  document.getElementById('foundList').innerHTML = '';
+  document.getElementById('missingList').innerHTML = '';
+  setSummary('TÃ¸mt.');
+}
+
+function renderLocal() {
+  const mode = getLookupMode();
+  if (mode === 'FILM') {
+    setSummary('Modus: FILM Â· Input: ' + items.length + ' elementer. Klar til Ã¥ sende til SCANS_FILM_INBOX uten oppslag.');
+    return;
+  }
+  const preflight = mode === 'MUSIC' ? 'SÃ¸k med Discogs-preflight' : 'SÃ¸k med GB-preflight';
+  setSummary('Modus: ' + mode + ' Â· Input: ' + items.length + ' elementer. Trykk â€œSÃ¸k i RAW_v2â€ eller â€œ' + preflight + 'â€.');
+}
+
+function renderResults(res) {
+  results = res.results || [];
+
+  if (res.groups) {
+    renderResultsV2(res);
+    return;
+  }
+
+  setSummary('Modus: ' + (res.mode || getLookupMode()) + ' Â· Input: ' + res.count + ' Â· Treff: ' + res.found + ' Â· Ikke treff: ' + res.missing);
+
+  const found = results.filter(r => r.found);
+  const missing = results.filter(r => !r.found);
+
+  document.getElementById('foundList').innerHTML = found.map(r => `
+    <div class="item">
+      <div class="ok">TREFF</div>
+      <div>${escapeHtml(r.match.title || '')}</div>
+      <div class="small muted">
+        ${escapeHtml(r.match.creator || r.match.authors || '')}
+        ${escapeHtml(r.match.year || '')}
+        Â· ${escapeHtml(r.match.format || '')}
+        Â· rad ${r.match.row}
+        Â· ${escapeHtml(r.match.eksemplarid || r.match.copy_seq || r.match.discogs_release_id || '')}
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('missingList').innerHTML = missing.map(r => `
+    <div class="item">
+      <div class="bad">IKKE TREFF</div>
+      <div>${escapeHtml(displayInput(r.input))}</div>
+    </div>
+  `).join('');
+}
+
+function renderFilmResults(res) {
+  const existing = res.existing || [];
+  const productMatches = res.product_matches || [];
+  const noMatch = res.no_match || [];
+
+  setSummary(
+    'Film Â· Input: ' + (res.count || 0) +
+    ' Â· Kjent i RAW_v2: ' + existing.length +
+    ' Â· Produktforslag: ' + productMatches.length +
+    ' Â· Uten treff: ' + noMatch.length
+  );
+
+  document.getElementById('foundList').innerHTML = existing.length
+    ? existing.map(function(r) {
+        const match = r.match || {};
+        return `
+          <div class="item">
+            <div class="ok">KJENT FILMUTGAVE / MULIG NYTT EKSEMPLAR</div>
+            <div><strong>${escapeHtml(match.title || '')}</strong></div>
+            <div class="small muted">
+              ${escapeHtml(match.creator || '')}
+              ${match.year ? ' Â· ' + escapeHtml(match.year) : ''}
+              ${match.format ? ' Â· ' + escapeHtml(match.format) : ''}
+              ${match.row ? ' Â· RAW_v2 rad ' + escapeHtml(match.row) : ''}
+            </div>
+          </div>
+        `;
+      }).join('')
+    : '<div class="muted">Ingen eksisterende filmutgaver funnet.</div>';
+
+  let html = '';
+  if (productMatches.length) {
+    html += '<h4>Produktforslag fra UPCitemdb</h4>';
+    html += '<div class="small muted">Kontroller tittel og format mot omslaget fÃ¸r import.</div>';
+    html += productMatches.map(function(r) {
+      const meta = r.meta || {};
+      return `
+        <div class="item">
+          <div class="ok">STREKKODETREFF â€” KREVER KONTROLL</div>
+          <div><strong>${escapeHtml(meta.title || '')}</strong></div>
+          <div class="small muted">
+            ${escapeHtml(meta.barcode || displayInput(r.input || {}))}
+            ${meta.brand ? ' Â· ' + escapeHtml(meta.brand) : ''}
+            ${meta.category ? ' Â· ' + escapeHtml(meta.category) : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  if (noMatch.length) {
+    html += '<h4>Ikke funnet i strekkodedatabasen</h4>';
+    html += noMatch.map(function(r) {
+      return `
+        <div class="item">
+          <div class="bad">MANUELL METADATA NÃ˜DVENDIG</div>
+          <div>${escapeHtml(displayInput(r.input || {}))}</div>
+          <div class="small muted">${escapeHtml(r.reason || '')}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('missingList').innerHTML = html || '<div class="muted">Ingen nye filmkandidater.</div>';
+}
+
+function renderResultsV2(res) {
+  const g = res.groups || {};
+
+  const existing = g.existing || [];
+  const newOk = g.new_ok || [];
+  const newPartial = g.new_partial || [];
+  const newManualNoIsbn = g.new_manual_no_isbn || [];
+  const newValidIsbnNoGb = g.new_valid_isbn_no_gb || [];
+  const newNoMatch = g.new_no_match || [];
+  const errors = g.errors || [];
+
+  setSummary(
+    'Input: ' + res.count +
+    ' Â· Eksisterende/mulige nye eksemplarer: ' + existing.length +
+    ' Â· Nye OK: ' + newOk.length +
+    ' Â· Delvis: ' + newPartial.length +
+    ' Â· Manuell uten ISBN: ' + newManualNoIsbn.length +
+    ' Â· Gyldig ISBN uten eksternt treff: ' + newValidIsbnNoGb.length +
+    ' Â· Ugyldig/uklar: ' + newNoMatch.length +
+    ' Â· Feil: ' + errors.length
+  );
+
+  const foundHtml = existing.map(function(r) {
+    const match = r.match || {};
+    const count = r.existing_count || '';
+    const examples = r.existing_examples || [];
+
+    let examplesHtml = '';
+
+    if (examples.length) {
+      examplesHtml += '<div class="small muted" style="margin-top:6px">';
+      examplesHtml += 'Eksempler:';
+
+      examples.forEach(function(ex) {
+        examplesHtml += '<div>';
+        examplesHtml += 'rad ' + escapeHtml(ex.row || '');
+
+        if (ex.eksemplarid) {
+          examplesHtml += ' Â· ' + escapeHtml(ex.eksemplarid);
+        }
+
+        if (ex.kassekode) {
+          examplesHtml += ' Â· kasse ' + escapeHtml(ex.kassekode);
+        }
+
+        if (ex.stock_status) {
+          examplesHtml += ' Â· ' + escapeHtml(ex.stock_status);
+        }
+
+        examplesHtml += '</div>';
+      });
+
+      examplesHtml += '</div>';
+    }
+
+    let html = '';
+    html += '<div class="item">';
+    html += '<div class="ok">FINNES FRA FÃ˜R / MULIG NYTT EKSEMPLAR</div>';
+    html += '<div>' + escapeHtml(match.title || '') + '</div>';
+    html += '<div class="small muted">';
+    html += escapeHtml(match.creator || match.authors || '');
+    html += ' ' + escapeHtml(match.year || '');
+    html += ' Â· rad ' + escapeHtml(match.row || '');
+    html += ' Â· ' + escapeHtml(match.eksemplarid || match.copy_seq || '');
+
+    if (count) {
+      html += ' Â· antall i RAW_v2: ' + escapeHtml(count);
+    }
+
+    html += '</div>';
+    html += examplesHtml;
+    html += '</div>';
+
+    return html;
+  }).join('');
+
+  document.getElementById('foundList').innerHTML = foundHtml;
+
+  let html = '';
+
+  if (newOk.length) {
+    html += '<h4>ðŸŸ¢ Nye â€“ godt metadata-treff</h4>';
+    html += newOk.map(renderGbResult).join('');
+  }
+
+  if (newPartial.length) {
+    html += '<h4>ðŸŸ¡ Nye â€“ delvis metadata-treff</h4>';
+    html += newPartial.map(renderGbResult).join('');
+  }
+  if (newManualNoIsbn.length) {
+    html += '<h4>ðŸ”µ Nye â€“ forfatter/tittel/Ã¥r uten ISBN</h4>';
+
+    html += newManualNoIsbn.map(function(r) {
+      const input = r.input || {};
+      const meta = r.meta || {};
+
+      const authors = meta.authors || input.authors || input.creator || '';
+      const title = meta.title || input.title || '';
+      const year = meta.year || input.year || '';
+
+      let itemHtml = '';
+      itemHtml += '<div class="item">';
+      itemHtml += '<div class="ok">MANUELL BOKKANDIDAT â€“ UTEN ISBN</div>';
+      itemHtml += '<div><strong>' + escapeHtml(title) + '</strong></div>';
+      itemHtml += '<div>' + escapeHtml(authors) + '</div>';
+      itemHtml += '<div class="small muted">';
+      itemHtml += escapeHtml(year);
+      itemHtml += ' Â· ' + escapeHtml(r.reason || 'NO_ISBN_BUT_HAS_AUTHOR_TITLE_YEAR');
+      itemHtml += '</div>';
+      itemHtml += '</div>';
+
+      return itemHtml;
+    }).join('');
+  }
+  if (newValidIsbnNoGb.length) {
+    html += '<h4>ðŸŸ  Nye â€“ gyldig ISBN / ikke funnet i ekstern kilde</h4>';
+
+    html += newValidIsbnNoGb.map(function(r) {
+      const input = r.input || {};
+      const meta = r.meta || {};
+      const isbn = r.isbn || meta.isbn || input.isbn13 || input.isbn10 || input.raw || '';
+
+      let itemHtml = '';
+      itemHtml += '<div class="item">';
+      itemHtml += '<div class="bad">GYLDIG ISBN â€“ IKKE FUNNET I EKSTERN KILDE</div>';
+      itemHtml += '<div><strong>' + escapeHtml(isbn || displayInput(input)) + '</strong></div>';
+      itemHtml += '<div class="small muted">';
+      itemHtml += escapeHtml(r.reason || 'EXTERNAL_ISBN_NOT_FOUND_VALID_ISBN');
+      itemHtml += ' Â· kandidat for manuell metadata / Akademika-paste';
+      itemHtml += '</div>';
+      itemHtml += '</div>';
+
+      return itemHtml;
+    }).join('');
+  }
+
+  if (newNoMatch.length) {
+    html += '<h4>ðŸ”´ Ugyldig eller uklar kode</h4>';
+
+    html += newNoMatch.map(function(r) {
+      let itemHtml = '';
+      itemHtml += '<div class="item">';
+      itemHtml += '<div class="bad">IKKE BRUKBAR INPUT</div>';
+      itemHtml += '<div>' + escapeHtml(displayInput(r.input || {})) + '</div>';
+      itemHtml += '<div class="small muted">' + escapeHtml(r.reason || '') + '</div>';
+      itemHtml += '</div>';
+
+      return itemHtml;
+    }).join('');
+  }
+
+  if (errors.length) {
+    html += '<h4>âš ï¸ Feil</h4>';
+
+    html += errors.map(function(r) {
+      let itemHtml = '';
+      itemHtml += '<div class="item">';
+      itemHtml += '<div class="bad">FEIL</div>';
+      itemHtml += '<div>' + escapeHtml(displayInput(r.input || r.item || {})) + '</div>';
+      itemHtml += '<div class="small muted">' + escapeHtml(r.error || r.reason || '') + '</div>';
+      itemHtml += '</div>';
+
+      return itemHtml;
+    }).join('');
+  }
+
+  if (!html) {
+    html = '<div class="muted">Ingen nye kandidater.</div>';
+  }
+
+  document.getElementById('missingList').innerHTML = html;
+}
+
+function renderGbResult(r) {
+  const meta = r.meta || {};
+  const input = r.input || {};
+
+  const title = meta.display_title || meta.title || input.title || '';
+  const authors = meta.authors || meta.artist || meta.creator || input.authors || input.artist || input.creator || '';
+  const year = meta.year || input.year || '';
+  const publisher = meta.publisher || meta.label || '';
+  const publisherSource = meta.publisher_source || '';
+  const identifier = meta.isbn || meta.barcode || meta.discogs_release_id || input.isbn13 || input.isbn10 || input.raw || '';
+  const format = meta.format_discogs || '';
+
+  return `
+    <div class="item">
+      <div class="ok">${escapeHtml(r.label || r.status || '')}</div>
+      <div><strong>${escapeHtml(title)}</strong></div>
+      <div>${escapeHtml(authors)}</div>
+      <div class="small muted">
+        ${escapeHtml(year)}
+        ${publisher ? ' Â· ' + escapeHtml(publisher) : ''}
+        ${format ? ' Â· ' + escapeHtml(format) : ''}
+        ${publisherSource ? ' [' + escapeHtml(publisherSource) + ']' : ''}
+        ${identifier ? ' Â· ' + escapeHtml(identifier) : ''}
+      </div>
+    </div>
+  `;
+}
+
+function displayInput(x) {
+  x = x || {};
+  if (x.barcode) return x.barcode;
+  if (x.discogs_release_id) return 'Discogs release ' + x.discogs_release_id;
+  if (x.identifier) return x.identifier;
+  if (x.isbn13) return x.isbn13;
+  if (x.isbn10) return x.isbn10;
+  if (x.raw) return x.raw;
+  return [x.artist || x.creator || x.authors, x.title, x.year].filter(Boolean).join(' â€“ ');
+}
+
+function setSummary(txt) {
+  document.getElementById('summary').textContent = txt;
+}
+
+async function startCamera() {
+  if (!('BarcodeDetector' in window)) {
+    alert('BarcodeDetector stÃ¸ttes ikke i denne nettleseren.');
+    return;
+  }
+
+  detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] });
+  initScanSound();
+
+  stream = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: { ideal: 'environment' } },
+    audio: false
+  });
+
+  const video = document.getElementById('video');
+  video.srcObject = stream;
+  await video.play();
+
+  document.getElementById('cameraStatus').textContent = 'Kamera aktivt.';
+  scanLoop();
+}
+
+function stopCamera() {
+  if (stream) {
+    stream.getTracks().forEach(t => t.stop());
+    stream = null;
+  }
+  document.getElementById('cameraStatus').textContent = 'Kamera stoppet.';
+}
+
+async function scanLoop() {
+  if (!stream || !detector) return;
+
+  const video = document.getElementById('video');
+
+  try {
+    const codes = await detector.detect(video);
+
+    if (codes && codes.length) {
+      const raw = String(codes[0].rawValue || '').trim();
+
+      if (raw) {
+        handleBarcodeDetected(raw);
+      }
+    }
+  } catch (e) {}
+
+  requestAnimationFrame(scanLoop);
+}
+
+let scanCandidate = '';
+let scanCandidateTs = 0;
+let scanCooldownUntil = 0;
+
+const SCAN_CONFIRM_WINDOW_MS = 1800;
+const SCAN_COOLDOWN_MS = 1200;
+
+function handleBarcodeDetected(rawCode) {
+  const code = normalizeBarcode(rawCode);
+  const now = Date.now();
+
+  if (!code) return;
+  if (now < scanCooldownUntil) return;
+
+  const mode = getLookupMode();
+  const validCode = mode === 'MUSIC' || mode === 'FILM'
+    ? isLikelyMusicBarcode(code)
+    : (isValidEan13(code) || isValidIsbn10(code));
+
+  if (!validCode) {
+    document.getElementById('cameraStatus').textContent = 'Avvist ugyldig kode: ' + code;
+    return;
+  }
+
+  if (code !== scanCandidate || now - scanCandidateTs > SCAN_CONFIRM_WINDOW_MS) {
+    scanCandidate = code;
+    scanCandidateTs = now;
+    document.getElementById('cameraStatus').textContent = 'Leser: ' + code + ' â€“ hold stille';
+    return;
+  }
+
+  scanCandidate = '';
+  scanCandidateTs = 0;
+  scanCooldownUntil = now + SCAN_COOLDOWN_MS;
+
+  if (
+    mode !== 'BOOK' &&
+    items.some(x => String(x.raw || x.identifier || x.barcode || x.isbn13 || x.isbn10 || '') === code)
+  ) {
+    document.getElementById('cameraStatus').textContent = 'Allerede lagt til: ' + code;
+    return;
+  }
+
+  items.push({
+    raw: code,
+    mode: mode,
+    scan_instance_id: mode === 'BOOK' ? makeBookScanInstanceId() : '',
+    format: mode === 'BOOK' || mode === 'FILM'
+      ? document.getElementById('format').value
+      : ''
+  });
+  results = [];
+
+  saveIntakeDraft();
+
+  renderLocal();
+  scanFeedback(code);
+  document.getElementById('cameraStatus').textContent = 'Skannet og godkjent: ' + code;
+}
+
+function normalizeBarcode(v) {
+  return String(v || '').replace(/[^0-9Xx]/g, '').trim();
+}
+
+function isLikelyMusicBarcode(code) {
+  return /^\d{8,14}$/.test(String(code || ''));
+}
+
+function isValidEan13(code) {
+  if (!/^\d{13}$/.test(code)) return false;
+
+  let sum = 0;
+  for (let i = 0; i < 12; i++) {
+    sum += Number(code[i]) * (i % 2 === 0 ? 1 : 3);
+  }
+
+  const check = (10 - (sum % 10)) % 10;
+  return check === Number(code[12]);
+}
+
+function isValidIsbn10(code) {
+  if (!/^\d{9}[\dXx]$/.test(code)) return false;
+
+  let sum = 0;
+  for (let i = 0; i < 10; i++) {
+    const c = code[i].toUpperCase();
+    const v = c === 'X' ? 10 : Number(c);
+    sum += v * (10 - i);
+  }
+
+  return sum % 11 === 0;
+}
+
+function initScanSound() {
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  } catch (e) {
+    audioCtx = null;
+  }
+}
+
+function playScanSound() {
+  try {
+    if (!audioCtx) return;
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.value = 880;
+
+    gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.15);
+  } catch (e) {}
+}
+
+function showScanFlash(text) {
+  const el = document.getElementById('scanFlash');
+  if (!el) return;
+
+  el.textContent = text || 'âœ“ SCANNET';
+  el.classList.remove('show');
+
+  // Tving restart av animasjonen
+  void el.offsetWidth;
+
+  el.classList.add('show');
+
+  setTimeout(() => {
+    el.classList.remove('show');
+  }, 450);
+}
+
+function scanFeedback(raw) {
+  playScanSound();
+  showScanFlash('âœ“ ' + raw);
+}
+
+function escapeHtml(s) {
+  return String(s || '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
+}
+
+const LOOKUP_DRAFT_STORAGE_KEY = 'babelb_lookup_intake_draft_v1';
+
+function saveIntakeDraft() {
+  try {
+    const draft = {
+      saved_at: new Date().toISOString(),
+      session_name: intakeSessionName,
+      mode: getLookupMode(),
+      items: items,
+
+      defaults: {
+        format: document.getElementById('format').value,
+        price_nok: document.getElementById('price').value,
+        kassekode: document.getElementById('kassekode').value,
+        lagersted: document.getElementById('lagersted').value,
+        condition: document.getElementById('condition').value,
+        condition_note: document.getElementById('condition_note').value,
+        scanner_user: document.getElementById('scanner_user').value
+      }
+    };
+
+    localStorage.setItem(
+      LOOKUP_DRAFT_STORAGE_KEY,
+      JSON.stringify(draft)
+    );
+
+    showDraftStatus('Arbeid lagret lokalt.');
+  } catch (err) {
+    showDraftStatus('Kunne ikke lagre lokalt: ' + err.message, true);
+  }
+}
+
+function loadIntakeDraft() {
+  try {
+    const raw = localStorage.getItem(LOOKUP_DRAFT_STORAGE_KEY);
+    if (!raw) return false;
+
+    const draft = JSON.parse(raw);
+
+    if (!draft || !Array.isArray(draft.items)) {
+      return false;
+    }
+
+    if (draft.session_name) {
+      intakeSessionName = String(draft.session_name);
+    }
+
+    items = draft.items;
+
+    if (draft.mode === 'BOOK' || draft.mode === 'MUSIC' || draft.mode === 'FILM') {
+      const modeRadio = document.querySelector(
+        'input[name="lookupMode"][value="' + draft.mode + '"]'
+      );
+
+      if (modeRadio) {
+        modeRadio.checked = true;
+        updateModeUI();
+      }
+    }
+
+    const defaults = draft.defaults || {};
+
+    if (defaults.price_nok !== undefined) {
+      document.getElementById('price').value = defaults.price_nok;
+    }
+
+    if (defaults.kassekode !== undefined) {
+      document.getElementById('kassekode').value = defaults.kassekode;
+    }
+
+    if (defaults.lagersted !== undefined) {
+      document.getElementById('lagersted').value = defaults.lagersted;
+    }
+
+    if (defaults.condition !== undefined) {
+      document.getElementById('condition').value = defaults.condition;
+    }
+
+    if (defaults.condition_note !== undefined) {
+      document.getElementById('condition_note').value =
+        defaults.condition_note;
+    }
+
+    if (defaults.scanner_user !== undefined) {
+      document.getElementById('scanner_user').value =
+        defaults.scanner_user;
+    }
+
+    if (
+      defaults.format &&
+      Array.from(document.getElementById('format').options)
+        .some(option => option.value === defaults.format)
+    ) {
+      document.getElementById('format').value = defaults.format;
+    }
+
+    renderLocal();
+
+    showDraftStatus(
+      'Tidligere arbeid gjenopprettet: ' +
+      items.length +
+      ' registreringer.'
+    );
+
+    return true;
+  } catch (err) {
+    showDraftStatus(
+      'Kunne ikke gjenopprette lokalt arbeid: ' + err.message,
+      true
+    );
+
+    return false;
+  }
+}
+
+function clearIntakeDraft() {
+  try {
+    localStorage.removeItem(LOOKUP_DRAFT_STORAGE_KEY);
+    intakeSessionName = 'lookup_intake_' + Date.now();
+    showDraftStatus('Lokalt arbeidsutkast er tÃ¸mt.');
+    maybeApplyTodaysKassekode_();
+  } catch (err) {}
+}
+
+function showDraftStatus(message, isError) {
+  const el = document.getElementById('draftStatus');
+  if (!el) return;
+
+  el.textContent = message || '';
+  el.className = isError ? 'small bad' : 'small muted';
+}
+
+function installDraftAutosaveListeners() {
+  [
+    'format',
+    'price',
+    'kassekode',
+    'lagersted',
+    'condition',
+    'condition_note',
+    'scanner_user'
+  ].forEach(function(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+
+    el.addEventListener('change', saveIntakeDraft);
+    el.addEventListener('input', saveIntakeDraft);
+  });
+}
+
+function makeTodaysKassekodeDate_() {
+  const d = new Date();
+  const yy = String(d.getFullYear()).slice(-2);
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  return 'K' + yy + '-' + dd + mm;
+}
+
+function maybeApplyTodaysKassekode_() {
+  const el = document.getElementById('kassekode');
+  if (!el) return;
+
+  const today = makeTodaysKassekodeDate_();
+  const current = String(el.value || '').trim();
+
+  // Ikke overskriv egendefinerte koder, men oppdater "kassedato"-formatet automatisk.
+  const looksLikeDateCode = /^K\d{2}-\d{4}$/.test(current);
+
+  if (!current || looksLikeDateCode) {
+    el.value = today;
+  }
+}
+
+updateModeUI();
+loadIntakeDraft();
+maybeApplyTodaysKassekode_();
+installDraftAutosaveListeners();
+</script>
+</body>
+</html>
