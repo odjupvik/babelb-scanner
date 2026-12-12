@@ -1,7 +1,8 @@
-﻿<!doctype html>
+<!doctype html>
 <html>
   <head>
-    <base target="_top">
+  <meta charset="utf-8">
+  <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
       body { font-family: Arial, sans-serif; margin: 18px; color: #111; }
@@ -44,10 +45,10 @@
   <script src="gas-runner.js"></script>
 </head>
   <body>
-    <div class="build-banner">Locations app build 2026-09-12 â€“ lagerrevisjon</div>
+    <div class="build-banner">Locations app build 2026-09-12 – lagerrevisjon</div>
     <div class="top">
       <h2 style="margin:0;">Kasse / lagersted</h2>
-      <div class="hint">Ã…pne f.eks. <code>?app=locations&amp;kassekode=K26-1009</code></div>
+      <div class="hint">Åpne f.eks. <code>?app=locations&amp;kassekode=K26-1009</code></div>
     </div>
 
     <div class="row" style="margin-top:14px;">
@@ -58,17 +59,17 @@
       <div>Lagersted</div>
       <div>
         <select id="lagerstedSelect" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; font-size:14px;">
-          <option value="">(velg lagerstedâ€¦)</option>
+          <option value="">(velg lagersted…)</option>
         </select>
         <div class="hint" style="margin-top:6px;">
-          Velg fra Drive-mappene under â€œBÃ¸kerâ€. Dette fyller feltet under.
+          Velg fra Drive-mappene under “Bøker”. Dette fyller feltet under.
         </div>
         <input id="lagersted" placeholder="f.eks. Garasjen" style="margin-top:8px;" />
       </div>
     </div>
     <div class="row">
       <div>Notat</div>
-      <textarea id="notes" placeholder="Valgfrittâ€¦"></textarea>
+      <textarea id="notes" placeholder="Valgfritt…"></textarea>
     </div>
 
     <div class="actions">
@@ -90,8 +91,8 @@
       </div>
       <div class="actions">
         <button class="secondary" onclick="previewWarehouseAudit()">Kontroller listen</button>
-        <button onclick="confirmWarehouseAudit()">Bekreft alle pÃ¥ lagerstedet</button>
-        <button class="secondary" onclick="clearWarehouseAudit()">TÃ¸m</button>
+        <button onclick="confirmWarehouseAudit()">Bekreft alle på lagerstedet</button>
+        <button class="secondary" onclick="clearWarehouseAudit()">Tøm</button>
       </div>
       <div id="auditStatus" class="status"></div>
       <div id="auditResults"></div>
@@ -104,8 +105,8 @@
           <select id="lagerSort" style="padding:8px; border:1px solid #ccc; border-radius:8px;">
             <option value="NEWEST">Nyeste</option>
             <option value="OLDEST">Eldste</option>
-            <option value="A_Z">Aâ€“Ã…</option>
-            <option value="Z_A">Ã…â€“A</option>
+            <option value="A_Z">A–Å</option>
+            <option value="Z_A">Å–A</option>
           </select>
           <button class="secondary" onclick="loadLagerstedImages()">Vis</button>
         </div>
@@ -120,8 +121,8 @@
           <select id="boxSort" style="padding:8px; border:1px solid #ccc; border-radius:8px;">
             <option value="NEWEST">Nyeste</option>
             <option value="OLDEST">Eldste</option>
-            <option value="A_Z">Aâ€“Ã…</option>
-            <option value="Z_A">Ã…â€“A</option>
+            <option value="A_Z">A–Å</option>
+            <option value="Z_A">Å–A</option>
           </select>
           <button class="secondary" onclick="loadBoxFolderFiles()">Vis</button>
         </div>
@@ -240,10 +241,10 @@
         const lagersted = document.getElementById('lagersted').value.trim();
         const status = document.getElementById('auditStatus');
         if (!lagersted || !auditCodes.length) {
-          status.textContent = 'Velg lagersted og legg til minst Ã©n kasse.';
+          status.textContent = 'Velg lagersted og legg til minst én kasse.';
           return;
         }
-        status.textContent = 'Kontrollerer ' + auditCodes.length + ' kasserâ€¦';
+        status.textContent = 'Kontrollerer ' + auditCodes.length + ' kasser…';
         google.script.run
           .withSuccessHandler(res => {
             if (!res || !res.ok) {
@@ -263,11 +264,11 @@
         const lagersted = document.getElementById('lagersted').value.trim();
         const status = document.getElementById('auditStatus');
         if (!lagersted || !auditCodes.length) {
-          status.textContent = 'Velg lagersted og legg til minst Ã©n kasse.';
+          status.textContent = 'Velg lagersted og legg til minst én kasse.';
           return;
         }
-        if (!window.confirm('Bekreft ' + auditCodes.length + ' kasser pÃ¥ Â«' + lagersted + 'Â»? Kassemapper flyttes i Drive.')) return;
-        status.textContent = 'Bekrefter og flytter kasserâ€¦';
+        if (!window.confirm('Bekreft ' + auditCodes.length + ' kasser på «' + lagersted + '»? Kassemapper flyttes i Drive.')) return;
+        status.textContent = 'Bekrefter og flytter kasser…';
         google.script.run
           .withSuccessHandler(res => {
             if (!res) {
@@ -277,9 +278,9 @@
             const counts = res.counts || {};
             status.textContent =
               'Bekreftet: ' + (counts.CONFIRMED || 0) +
-              ' Â· Flyttet: ' + (counts.MOVED || 0) +
-              ' Â· Opprettet: ' + (counts.CREATED || 0) +
-              ' Â· Feil: ' + (counts.ERROR || 0);
+              ' · Flyttet: ' + (counts.MOVED || 0) +
+              ' · Opprettet: ' + (counts.CREATED || 0) +
+              ' · Feil: ' + (counts.ERROR || 0);
             const resultRows = (res.results || []).map(row => ({
               kassekode: row.kassekode,
               status: row.action || (row.ok ? 'CONFIRMED' : 'ERROR'),
@@ -295,7 +296,7 @@
       function initLagerstedDropdown() {
         const sel = document.getElementById('lagerstedSelect');
         if (!sel) return;
-        sel.innerHTML = '<option value="">(laster lagerstederâ€¦)</option>';
+        sel.innerHTML = '<option value="">(laster lagersteder…)</option>';
 
         google.script.run
           .withSuccessHandler(res => {
@@ -304,7 +305,7 @@
               return;
             }
             const folders = res.folders || [];
-            sel.innerHTML = '<option value="">(velg lagerstedâ€¦)</option>' +
+            sel.innerHTML = '<option value="">(velg lagersted…)</option>' +
               folders.map(f => {
                 const name = String(f.folder_name || '').trim();
                 return '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + '</option>';
@@ -330,10 +331,10 @@
         const sort = document.getElementById('lagerSort').value;
         const root = document.getElementById('lagerImages');
         if (!ls) {
-          root.innerHTML = '<div class="hint">Velg et lagersted fÃ¸rst.</div>';
+          root.innerHTML = '<div class="hint">Velg et lagersted først.</div>';
           return;
         }
-        root.innerHTML = '<div class="hint">Laster bilderâ€¦</div>';
+        root.innerHTML = '<div class="hint">Laster bilder…</div>';
 
         google.script.run
           .withSuccessHandler(res => {
@@ -378,10 +379,10 @@
         const sort = document.getElementById('boxSort').value;
         const root = document.getElementById('boxFiles');
         if (!k) {
-          root.innerHTML = '<div class="hint">Skriv kassekode fÃ¸rst.</div>';
+          root.innerHTML = '<div class="hint">Skriv kassekode først.</div>';
           return;
         }
-        root.innerHTML = '<div class="hint">Laster mappeinnholdâ€¦</div>';
+        root.innerHTML = '<div class="hint">Laster mappeinnhold…</div>';
 
         google.script.run
           .withSuccessHandler(res => {
@@ -391,7 +392,7 @@
             }
             const files = res.files || [];
             if (!files.length) {
-              root.innerHTML = '<div class="hint">Ingen bilder i kassemappa ennÃ¥.</div>';
+              root.innerHTML = '<div class="hint">Ingen bilder i kassemappa ennå.</div>';
               return;
             }
             root.innerHTML = files.map(f => {
@@ -418,8 +419,8 @@
 
       function refresh() {
         const k = document.getElementById('kassekode').value.trim();
-        if (!k) { setStatus('Skriv kassekode fÃ¸rst.'); return; }
-        setStatus('Lasterâ€¦');
+        if (!k) { setStatus('Skriv kassekode først.'); return; }
+        setStatus('Laster…');
         google.script.run
           .withSuccessHandler(res => {
             if (!res || !res.ok) { setStatus((res && res.error) || 'Feil ved lasting.'); return; }
@@ -429,7 +430,7 @@
             document.getElementById('notes').value = loc.notes || '';
             setFolderStatus(loc);
             setCoverStatus(loc);
-            setStatus(res.exists ? 'Kassen er registrert (klar til Ã¥ endre).' : 'Ingen rad ennÃ¥ (klar til Ã¥ lagre).');
+            setStatus(res.exists ? 'Kassen er registrert (klar til å endre).' : 'Ingen rad ennå (klar til å lagre).');
           })
           .withFailureHandler(err => setStatus(String(err)))
           .BB_LOC_getLocation(k);
@@ -440,10 +441,10 @@
         if (!el) return;
         const url = (loc && loc.box_folder_url) ? String(loc.box_folder_url) : '';
         if (!url) {
-          el.textContent = 'Bildemappe: ikke opprettet ennÃ¥.';
+          el.textContent = 'Bildemappe: ikke opprettet ennå.';
           return;
         }
-        el.innerHTML = 'Bildemappe: <a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">Ã¥pne i Drive</a>';
+        el.innerHTML = 'Bildemappe: <a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">åpne i Drive</a>';
       }
 
       function setCoverStatus(loc) {
@@ -452,17 +453,17 @@
         const url = (loc && loc.box_cover_image_url) ? String(loc.box_cover_image_url) : '';
         const name = (loc && loc.box_cover_image_name) ? String(loc.box_cover_image_name) : '';
         if (!url) {
-          el.textContent = 'Kassebilde: ikke funnet ennÃ¥.';
+          el.textContent = 'Kassebilde: ikke funnet ennå.';
           return;
         }
         el.innerHTML =
-          'Kassebilde: <a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">Ã¥pne</a>' +
+          'Kassebilde: <a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">åpne</a>' +
           (name ? (' (' + escapeHtml(name) + ')') : '');
       }
 
       function save() {
         const k = document.getElementById('kassekode').value.trim();
-        if (!k) { setStatus('Skriv kassekode fÃ¸rst.'); return; }
+        if (!k) { setStatus('Skriv kassekode først.'); return; }
         const payload = {
           kassekode: k,
           lagersted: document.getElementById('lagersted').value.trim(),
@@ -470,7 +471,7 @@
           ensure_box_folder: true,
           ensure_box_cover_image: true
         };
-        setStatus('Lagrerâ€¦');
+        setStatus('Lagrer…');
         google.script.run
           .withSuccessHandler(res => {
             if (!res || !res.ok) { setStatus((res && res.error) || 'Feil ved lagring.'); return; }
@@ -485,8 +486,8 @@
 
       function loadImages() {
         const k = document.getElementById('kassekode').value.trim();
-        if (!k) { setStatus('Skriv kassekode fÃ¸rst.'); return; }
-        setStatus('Henter bilderâ€¦');
+        if (!k) { setStatus('Skriv kassekode først.'); return; }
+        setStatus('Henter bilder…');
         google.script.run
           .withSuccessHandler(res => {
             if (!res || !res.ok) { setStatus((res && res.error) || 'Feil ved henting av bilder.'); return; }

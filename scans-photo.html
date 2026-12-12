@@ -1,8 +1,8 @@
-﻿
+
 <!DOCTYPE html>
 <html>
   <head>
-    <meta charset="UTF-8">
+    <meta charset="utf-8">
     <title>BABELB - Registrering</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
   
@@ -428,7 +428,7 @@
     <div id="cameraWrapper">
       <video id="video" playsinline muted></video>
       <div id="scanOverlay" aria-live="polite">
-        <div class="big">âœ“ SCAN MOTTATT</div>
+        <div class="big">✓ SCAN MOTTATT</div>
         <div class="small">SCAN NESTE</div>
       </div>
     </div>
@@ -466,7 +466,7 @@
         <input id="kassekode" placeholder="f.eks. 997">
       </label>
   
-      <label>Format (standard for denne Ã¸kten)</label>
+      <label>Format (standard for denne økten)</label>
       <div class="format-row" id="bookFormatRow" >
         <button type="button" id="btnPocket" class="fmt-btn fmt-pocket fmt-active">Pocket</button>
         <button type="button" id="btnHardback" class="fmt-btn fmt-hard">Innbundet</button>
@@ -501,13 +501,13 @@
         Pris (NOK)
         <div class="row-inline">
           <input id="price" inputmode="numeric" value="149">
-          <button type="button" id="btnMinus10">âˆ’10</button>
+          <button type="button" id="btnMinus10">−10</button>
           <button type="button" id="btnPlus10">+10</button>
         </div>
       </label>
   
       <label>
-        Strekkode (manuelt, hvis nÃ¸dvendig)
+        Strekkode (manuelt, hvis nødvendig)
         <input id="isbn10Manual" placeholder="">
       </label>
   
@@ -539,12 +539,12 @@
         <div class="worker-meta" id="workerMeta"></div>
   
         <div id="workerBusy" class="mini hidden" style="margin-bottom:0.8rem; font-weight:800;">
-          Arbeider â€¦
+          Arbeider …
         </div>
   
         <!-- FOTO -->
         <div id="workerPhoto" class="hidden">
-          <div class="mini" id="photoSlotHint">Bildespor: frontfull â†’ backfull â†’ titlefull â†’ colophonfull â†’ textsamplefull</div>
+          <div class="mini" id="photoSlotHint">Bildespor: frontfull → backfull → titlefull → colophonfull → textsamplefull</div>
           <div class="mini" id="photoCountInfo" style="margin-top:0.4rem;">0 / 5 bilder</div>
   
           <div class="worker-actions">
@@ -573,7 +573,7 @@
           <label>Tittel</label>
           <input id="metaTitleInput">
   
-          <label>Ã…r</label>
+          <label>År</label>
           <input id="metaYearInput" inputmode="numeric">
   
           <div class="worker-actions">
@@ -744,8 +744,8 @@
         sectionTasks.classList.toggle('active', !registerActive);
         pageTitle.textContent = SELLER + (
         registerActive
-          ? (IS_MUSIC_MODE ? ' â€“ Musikkregistrering' : ' â€“ Registrering')
-          : ' â€“ Oppgaver'
+          ? (IS_MUSIC_MODE ? ' – Musikkregistrering' : ' – Registrering')
+          : ' – Oppgaver'
       );
   
         workerPanel.classList.add('hidden');
@@ -938,16 +938,16 @@
         const detail = String(err && err.message || err || '').trim();
         const diagnostic = name + (detail ? ': ' + detail : '');
         if (name === 'NotAllowedError' || name === 'SecurityError') {
-          return 'Kameratilgang er blokkert. Tillat kamera for denne siden i nettleseren og prÃ¸v igjen. (' + diagnostic + ')';
+          return 'Kameratilgang er blokkert. Tillat kamera for denne siden i nettleseren og prøv igjen. (' + diagnostic + ')';
         }
         if (name === 'NotFoundError') {
           return 'Nettleseren fant ikke et tilgjengelig kamera. (' + diagnostic + ')';
         }
         if (name === 'NotReadableError') {
-          return 'Kameraet er opptatt eller kunne ikke Ã¥pnes. Lukk andre apper som bruker kameraet og prÃ¸v igjen. (' + diagnostic + ')';
+          return 'Kameraet er opptatt eller kunne ikke åpnes. Lukk andre apper som bruker kameraet og prøv igjen. (' + diagnostic + ')';
         }
         if (name === 'OverconstrainedError') {
-          return 'Valgt kamera stÃ¸tter ikke innstillingene. Velg Automatisk bak-kamera og prÃ¸v igjen. (' + diagnostic + ')';
+          return 'Valgt kamera støtter ikke innstillingene. Velg Automatisk bak-kamera og prøv igjen. (' + diagnostic + ')';
         }
         return (name ? name + ': ' : '') + (detail || 'Ukjent kamerafeil');
       }
@@ -998,7 +998,7 @@
   
         if (photoSaveInFlight) {
           capturePhotoBtn.disabled = true;
-          capturePhotoBtn.textContent = 'Lagrer â€¦';
+          capturePhotoBtn.textContent = 'Lagrer …';
           capturePhotoBtn.classList.add('photo-capture-busy');
           return;
         }
@@ -1051,7 +1051,7 @@
   
       async function initDetector() {
         if (!('BarcodeDetector' in window)) {
-          statusEl.textContent = 'Nettleseren stÃ¸tter ikke BarcodeDetector. PrÃ¸v Chrome pÃ¥ Android.';
+          statusEl.textContent = 'Nettleseren støtter ikke BarcodeDetector. Prøv Chrome på Android.';
           return null;
         }
   
@@ -1064,7 +1064,7 @@
   
       async function ensureCameraRunning() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error('Kamera krever en sikker nettside (HTTPS) og en nettleser med kamerastÃ¸tte.');
+          throw new Error('Kamera krever en sikker nettside (HTTPS) og en nettleser med kamerastøtte.');
         }
         if (stream) {
           if (video.srcObject !== stream) video.srcObject = stream;
@@ -1218,7 +1218,7 @@
   
           await ensureCameraRunning();
   
-          statusEl.textContent = 'Kamera aktivt â€“ pek mot strekkode.';
+          statusEl.textContent = 'Kamera aktivt – pek mot strekkode.';
           updateCameraButtons();
           startScanLoop();
         } catch (e) {
@@ -1281,7 +1281,7 @@
 
       async function openPhotoCameraStream(deviceId) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error('Kamera krever en sikker nettside (HTTPS) og en nettleser med kamerastÃ¸tte.');
+          throw new Error('Kamera krever en sikker nettside (HTTPS) og en nettleser med kamerastøtte.');
         }
         const videoConstraints = deviceId
           ? {
@@ -1498,7 +1498,7 @@
   
         const shownCode = isbn13 || isbn10Manual;
   
-        statusEl.textContent = 'âœ“ Registrering mottatt â€“ lagrer â€¦';
+        statusEl.textContent = '✓ Registrering mottatt – lagrer …';
         beep();
         showScanSuccessOverlay();
   
@@ -1508,7 +1508,7 @@
               const div = document.createElement('div');
               div.className = 'scan-row';
   
-              let logText = new Date().toLocaleTimeString() + ' â€“ ' + shownCode;
+              let logText = new Date().toLocaleTimeString() + ' – ' + shownCode;
               div.textContent = logText;
               logEl.prepend(div);
   
@@ -1537,7 +1537,7 @@
               const div = document.createElement('div');
               div.className = 'scan-row';
   
-              let logText = new Date().toLocaleTimeString() + ' â€“ ' + shownCode;
+              let logText = new Date().toLocaleTimeString() + ' – ' + shownCode;
               if (res && typeof res.rawCount === 'number') {
                 if (res.rawCount > 0) {
                   logText += ' (RAW_v2: ' + res.rawCount + ' eks)';
@@ -1607,7 +1607,7 @@
   
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.textContent = 'Ã…pne';
+          btn.textContent = 'Åpne';
           btn.disabled = count === 0;
           btn.addEventListener('click', function() {
             openTaskType(type);
@@ -1654,7 +1654,7 @@
         if (!isFilmItem(item)) return title || '(uten tittel)';
         if (title && title !== 'Film uten tittel' && !/^Film \\d{8,14}$/.test(title)) return title;
         const barcode = filmBarcode(item);
-        return barcode ? 'Film Â· ' + barcode : 'Film Â· RAW_v2 rad ' + (item.row || '?');
+        return barcode ? 'Film · ' + barcode : 'Film · RAW_v2 rad ' + (item.row || '?');
       }
 
       function filmIdentityHtml(item) {
@@ -1664,7 +1664,7 @@
           item.kassekode ? 'Kasse: ' + item.kassekode : '',
           'RAW_v2 rad ' + (item.row || '?'),
           filmOriginLabel(item)
-        ].filter(Boolean).map(esc).join(' Â· ');
+        ].filter(Boolean).map(esc).join(' · ');
         const title = String(item.title || '').trim();
         const titlePending = !title || title === 'Film uten tittel' || /^Film \\d{8,14}$/.test(title);
         return '<div class="film-task-identity">' +
@@ -1703,13 +1703,13 @@
   
         let meta = '';
         if (isFilm) meta += 'Film';
-        if (format) meta += (meta ? ' Â· ' : '') + esc(format);
-        if (barcode) meta += (meta ? ' Â· ' : '') + 'Strekkode: ' + esc(barcode);
+        if (format) meta += (meta ? ' · ' : '') + esc(format);
+        if (barcode) meta += (meta ? ' · ' : '') + 'Strekkode: ' + esc(barcode);
         if (!isFilm && authors) meta += esc(authors);
-        if (!isFilm && isbn) meta += (meta ? ' Â· ' : '') + esc(isbn);
-        if (kassekode) meta += (meta ? ' Â· ' : '') + 'Kasse: ' + esc(kassekode);
-        if (isFilm) meta += (meta ? ' Â· ' : '') + 'RAW_v2 rad ' + esc(item.row);
-        if (isFilm && filmOriginLabel(item)) meta += ' Â· ' + esc(filmOriginLabel(item));
+        if (!isFilm && isbn) meta += (meta ? ' · ' : '') + esc(isbn);
+        if (kassekode) meta += (meta ? ' · ' : '') + 'Kasse: ' + esc(kassekode);
+        if (isFilm) meta += (meta ? ' · ' : '') + 'RAW_v2 rad ' + esc(item.row);
+        if (isFilm && filmOriginLabel(item)) meta += ' · ' + esc(filmOriginLabel(item));
   
         workerNextTaskLine.innerHTML =
           '<div class="next-task-label">Neste oppgave</div>' +
@@ -1748,12 +1748,12 @@
           const identifier = isFilm
             ? 'Strekkode: ' + (filmBarcode(item) || 'ikke registrert')
             : (isbn || '');
-          const format = isFilm && item.format ? ' Â· ' + item.format : '';
+          const format = isFilm && item.format ? ' · ' + item.format : '';
   
           btn.innerHTML =
             '<div><strong>' + (actualIndex + 1) + '. ' + esc(title) + '</strong></div>' +
             '<div class="mini">' + (isFilm ? 'Film' + esc(format) : esc(authors)) + '</div>' +
-            '<div class="mini">' + esc(identifier) + (isFilm ? ' Â· RAW_v2 rad ' + esc(item.row) : '') + '</div>' +
+            '<div class="mini">' + esc(identifier) + (isFilm ? ' · RAW_v2 rad ' + esc(item.row) : '') + '</div>' +
             (isFilm && filmOriginLabel(item) ? '<div class="mini">' + esc(filmOriginLabel(item)) + '</div>' : '');
   
           btn.addEventListener('click', function() {
@@ -1781,7 +1781,7 @@
         workerPanel.classList.remove('hidden');
         workerTitle.textContent = taskTypeLabel(type);
         workerCounter.textContent = '';
-        workerMeta.innerHTML = '<span class="pill">Laster oppgaver â€¦</span>';
+        workerMeta.innerHTML = '<span class="pill">Laster oppgaver …</span>';
         resetWorkerSections();
   
         if (workerQueueWrap) workerQueueWrap.classList.add('hidden');
@@ -1802,7 +1802,7 @@
               if (currentTaskIndex >= currentTaskItems.length) {
                 currentTaskIndex = 0;
               }
-              workerMeta.innerHTML = '<span class="pill">Ã…pner valgt oppgave â€¦</span>';
+              workerMeta.innerHTML = '<span class="pill">Åpner valgt oppgave …</span>';
               showWorkerForCurrentTask();
             } else {
               workerTitle.textContent = taskTypeLabel(type);
@@ -1837,7 +1837,7 @@
         setWorkerBusy(false);
   
         if (!currentTaskItems.length || currentTaskIndex >= currentTaskItems.length) {
-          workerTitle.textContent = 'Oppgaven er fullfÃ¸rt';
+          workerTitle.textContent = 'Oppgaven er fullført';
           workerCounter.textContent = '';
           workerMeta.textContent = 'Ingen flere oppgaver i denne batchen.';
   
@@ -1863,13 +1863,13 @@
         renderNextTaskLine();
         renderWorkerQueue();
   
-        setWorkerBusy(true, 'Laster oppgavedetaljer â€¦');
+        setWorkerBusy(true, 'Laster oppgavedetaljer …');
   
         google.script.run
           .withSuccessHandler(function(detail) {
             currentTaskDetail = detail || item;
             // Filmidentitet skal hentes fra RAW_v2-detaljen, ikke bare fra
-            // den korte oppgavelisten. Dette gjÃ¸r strekkode og format synlig
+            // den korte oppgavelisten. Dette gjør strekkode og format synlig
             // selv om eldre/forenklede task-objekter mangler feltene.
             const displayItem = Object.assign({}, item, currentTaskDetail);
             displayItem.barcode = currentTaskDetail.barcode || item.barcode || '';
@@ -1895,14 +1895,14 @@
   
       function metadataIssueLabel(issueType) {
         const map = {
-          MISSING_ALL: 'Mangler forfatter, tittel og Ã¥r',
+          MISSING_ALL: 'Mangler forfatter, tittel og år',
           MISSING_AUTHOR_TITLE: 'Mangler forfatter og tittel',
           MISSING_AUTHOR: 'Mangler forfatter',
           MISSING_TITLE: 'Mangler tittel',
-          MISSING_YEAR: 'Mangler Ã¥r',
+          MISSING_YEAR: 'Mangler år',
           GB_ERROR: 'Feil i metadataoppslag',
           GB_NOT_FOUND: 'Ikke funnet i metadataoppslag',
-          RESOLVED: 'LÃ¸st'
+          RESOLVED: 'Løst'
         };
         return map[String(issueType || '').toUpperCase()] || String(issueType || '');
       }
@@ -1913,14 +1913,14 @@
         if (currentTaskType === 'PHOTO') {
           workerPhoto.classList.remove('hidden');
           nextPhotoBtn.textContent = isFilmItem(currentTaskDetail)
-            ? 'Ferdigstill film â†’ neste'
+            ? 'Ferdigstill film → neste'
             : 'Neste bok';
           skipPhotoBtn.textContent = isFilmItem(currentTaskDetail)
             ? 'Hopp over filmrad'
             : 'Hopp over';
           photoPreviewList.innerHTML = '';
           if (photoSlotHint) {
-            photoSlotHint.textContent = 'Bildespor: ' + getPhotoSlots().map(getPhotoSlotLabel).join(' â†’ ');
+            photoSlotHint.textContent = 'Bildespor: ' + getPhotoSlots().map(getPhotoSlotLabel).join(' → ');
           }
   
       stopScanLoop();
@@ -1962,8 +1962,8 @@
   
           updatePhotoCount();
           statusEl.textContent = cameraMode === 'photo'
-            ? 'Foto-oppgave Ã¥pnet. Kamera er fortsatt aktivt. Trykk "Ta bilde".'
-            : 'Foto-oppgave Ã¥pnet. Kamera er av. Trykk "Start kamera" nÃ¥r du er klar.';
+            ? 'Foto-oppgave åpnet. Kamera er fortsatt aktivt. Trykk "Ta bilde".'
+            : 'Foto-oppgave åpnet. Kamera er av. Trykk "Start kamera" når du er klar.';
         }
   
         if (currentTaskType === 'METADATA') {
@@ -2004,7 +2004,7 @@
   
       function setWorkerBusy(on, message) {
         if (!workerBusy) return;
-        workerBusy.textContent = message || 'Arbeider â€¦';
+        workerBusy.textContent = message || 'Arbeider …';
         workerBusy.classList.toggle('hidden', !on);
       }
   
@@ -2020,7 +2020,7 @@
           backfull: 'Bakside',
           titlefull: 'Tittelside',
           colophonfull: 'Kolofonside',
-          textsamplefull: 'TekstprÃ¸ve'
+          textsamplefull: 'Tekstprøve'
         };
         return labels[slot] || slot;
       }
@@ -2038,7 +2038,7 @@
         const nextSlot = getNextMissingPhotoSlot(currentTaskDetail);
         const nextLabel = nextSlot ? getPhotoSlotLabel(nextSlot) : 'Alle bilder er tatt';
         const total = getPhotoSlots().length;
-        photoCountInfo.textContent = currentPhotoShots.length + ' / ' + total + ' bilder â€“ neste: ' + nextLabel;
+        photoCountInfo.textContent = currentPhotoShots.length + ' / ' + total + ' bilder – neste: ' + nextLabel;
         updateCapturePhotoButtonState();
       }
   
@@ -2049,7 +2049,7 @@
   
       function captureCurrentFrameDataUrl() {
         if (!video.videoWidth || !video.videoHeight) {
-          throw new Error('Kameraet er ikke klart ennÃ¥.');
+          throw new Error('Kameraet er ikke klart ennå.');
         }
   
         const srcW = video.videoWidth;
@@ -2057,8 +2057,8 @@
         const itemType = String((currentTaskDetail && currentTaskDetail.item_type) || '').trim().toUpperCase();
         const isFilm = itemType === 'FILM';
   
-        // BÃ¸ker: raskt og kompakt (kvadratbeskjÃ¦ring funker ofte fint for cover).
-        // Film: prioriter OCR-lesbarhet (ikke kutt kanter) + litt hÃ¸yere opplÃ¸sning/kvalitet.
+        // Bøker: raskt og kompakt (kvadratbeskjæring funker ofte fint for cover).
+        // Film: prioriter OCR-lesbarhet (ikke kutt kanter) + litt høyere oppløsning/kvalitet.
         const jpegQuality = isFilm ? 0.78 : 0.65;
   
         if (!isFilm) {
@@ -2115,7 +2115,7 @@
   
       if (photoCameraSelect) {
         refreshPhotoCameraDevices(getSavedPhotoCameraId()).catch(function(err) {
-          console.log('Kameraliste ikke tilgjengelig ennÃ¥:', err);
+          console.log('Kameraliste ikke tilgjengelig ennå:', err);
         });
 
         photoCameraSelect.addEventListener('change', async function() {
@@ -2124,7 +2124,7 @@
           if (cameraMode !== 'photo' || !photoStream) return;
 
           try {
-            statusEl.textContent = 'Bytter kamera â€¦';
+            statusEl.textContent = 'Bytter kamera …';
             await startPhotoCamera();
           } catch (err) {
             console.error(err);
@@ -2163,25 +2163,25 @@
         if (!currentTaskDetail) return;
   
         if (photoSaveInFlight) {
-          statusEl.textContent = 'Venter pÃ¥ at forrige bilde skal lagres â€¦';
+          statusEl.textContent = 'Venter på at forrige bilde skal lagres …';
           return;
         }
   
         const itemType = String(currentTaskDetail.item_type || '').trim().toUpperCase();
         if (itemType === 'FILM') {
           if (getNextMissingPhotoSlot(currentTaskDetail)) {
-            alert('Ta forside + bakside fÃ¸r du gÃ¥r videre til neste film.');
+            alert('Ta forside + bakside før du går videre til neste film.');
             return;
           }
         } else {
           if (currentPhotoShots.length < 1) {
-            alert('Ta minst ett bilde fÃ¸r du gÃ¥r videre til neste bok.');
+            alert('Ta minst ett bilde før du går videre til neste bok.');
             return;
           }
         }
   
         const photoTaskRow = currentTaskDetail.row;
-        setWorkerBusy(true, 'Ferdigstiller fotooppgave â€¦');
+        setWorkerBusy(true, 'Ferdigstiller fotooppgave …');
   
         google.script.run
           .withSuccessHandler(function() {
@@ -2210,7 +2210,7 @@
         if (!currentTaskDetail) return;
   
         if (photoSaveInFlight) {
-          statusEl.textContent = 'Venter pÃ¥ at forrige bilde skal lagres â€¦';
+          statusEl.textContent = 'Venter på at forrige bilde skal lagres …';
           return;
         }
   
@@ -2221,7 +2221,7 @@
         }
   
         if (!photoStream) {
-          alert('Start kamera fÃ¸rst.');
+          alert('Start kamera først.');
           return;
         }
   
@@ -2242,14 +2242,14 @@
           : (1.8 * 1024 * 1024);
   
         if (approxBytes > MAX_BYTES) {
-          alert('Bildet ble for stort. PrÃ¸v igjen, eller senk kvalitet/opplÃ¸sning.');
+          alert('Bildet ble for stort. Prøv igjen, eller senk kvalitet/oppløsning.');
           statusEl.textContent = 'Bildet ble for stort.';
           return;
         }
   
         photoSaveInFlight = true;
         updateCapturePhotoButtonState();
-        statusEl.textContent = 'Lagrer bilde for ' + getPhotoSlotLabel(targetCol).toLowerCase() + ' â€¦';
+        statusEl.textContent = 'Lagrer bilde for ' + getPhotoSlotLabel(targetCol).toLowerCase() + ' …';
   
         google.script.run
           .withSuccessHandler(function(res) {
@@ -2275,13 +2275,13 @@
             if (!nextMissingSlot) {
               const total = getPhotoSlots().length;
               if (itemType === 'FILM') {
-                statusEl.textContent = 'Bakside lagret. Ferdigstiller film â€¦';
+                statusEl.textContent = 'Bakside lagret. Ferdigstiller film …';
                 updateCapturePhotoButtonState();
                 finalizeCurrentPhotoTaskAndGoNext();
                 return;
               }
 
-              statusEl.textContent = total + ' bilder lagret. GÃ¥r til neste bok â€¦';
+              statusEl.textContent = total + ' bilder lagret. Går til neste bok …';
               updateCapturePhotoButtonState();
               finalizeCurrentPhotoTaskAndGoNext();
               return;
@@ -2445,8 +2445,8 @@
   
         if (!manual) {
           statusEl.textContent = IS_MUSIC_MODE
-            ? 'Skriv inn strekkode fÃ¸rst.'
-            : 'Skriv inn ISBN-10 fÃ¸rst.';
+            ? 'Skriv inn strekkode først.'
+            : 'Skriv inn ISBN-10 først.';
           return;
         }
   

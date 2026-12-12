@@ -1,4 +1,4 @@
-﻿<!--
+<!--
   Babel B - Lookup_App.html
 
   Formal
@@ -20,19 +20,20 @@
 -->
 <!doctype html>
 <!--
-  ðŸ”Ž Babel B â€” Lookup_App.html
+  🔎 Babel B — Lookup_App.html
 
   Klientgrensesnitt for RAW_v2-oppslag, preflight og intake til
   SCANS_INBOX / SCANS_MUSIC_INBOX.
 
   Merk:
   - Ingen direkte skriving til RAW_v2.
-  - Bok-intake gÃ¥r via LOOKUP_appendPreflightBooksToScansInbox.
+  - Bok-intake går via LOOKUP_appendPreflightBooksToScansInbox.
   - Musikk bruker eksisterende musikkflyt.
   - Intern arkitektur dokumenteres i .gs/.js-filene, ikke i HTML.
 -->
 <html>
 <head>
+  <meta charset="utf-8">
   <base target="_top">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
@@ -102,7 +103,7 @@
       100% { opacity: 0; }
     }
 
-    /* Babel B â€“ litt stÃ¸rre berÃ¸ringsflater for raskere innlegging */
+    /* Babel B – litt større berøringsflater for raskere innlegging */
 html {
   font-size: 19px;
 }
@@ -167,8 +168,8 @@ button {
   <script src="gas-runner.js"></script>
 </head>
 <body>
-  <h1>ðŸ”Ž Babel B RAW-oppslag</h1>
-  <div id="scanFlash" class="scan-flash">âœ“ SCANNET</div>
+  <h1>🔎 Babel B RAW-oppslag</h1>
+  <div id="scanFlash" class="scan-flash">✓ SCANNET</div>
 
   <div class="card">
     <div class="small muted">Oppslagstype</div>
@@ -197,7 +198,7 @@ button {
       </label>
     </div>
     <div id="modeNote" class="small muted mode-note">
-      Bokmodus sÃ¸ker pÃ¥ ISBN, viser mulige nye eksemplarer og sender nye kandidater til SCANS_INBOX.
+      Bokmodus søker på ISBN, viser mulige nye eksemplarer og sender nye kandidater til SCANS_INBOX.
     </div>
   </div>
 
@@ -215,12 +216,12 @@ button {
   </div>
 
   <div class="card">
-    <h3>Legg til manuelt sÃ¸k</h3>
+    <h3>Legg til manuelt søk</h3>
     <input id="authorsInput" placeholder="Forfatter / artist">
     <input id="titleInput" placeholder="Tittel">
     <input id="publisherInput" placeholder="Forlag">
-    <input id="yearInput" placeholder="Ã…r">
-    <button id="addManualBtn" onclick="addManual()">Legg til forfatter/tittel/forlag/Ã¥r</button>
+    <input id="yearInput" placeholder="År">
+    <button id="addManualBtn" onclick="addManual()">Legg til forfatter/tittel/forlag/år</button>
   </div>
 
   <div class="card">
@@ -260,26 +261,26 @@ button {
     <label>Scanner user</label>
     <input id="scanner_user">
 
-    <button id="rawLookupBtn" onclick="runLookup()">SÃ¸k i RAW_v2</button>
-    <button id="preflightBtn" class="secondary" onclick="runLookupV2()">SÃ¸k med GB-preflight</button>
+    <button id="rawLookupBtn" onclick="runLookup()">Søk i RAW_v2</button>
+    <button id="preflightBtn" class="secondary" onclick="runLookupV2()">Søk med GB-preflight</button>
     <button id="appendIntakeBtn" onclick="appendBookIntake()">Send intake til SCANS_INBOX</button>
     <button id="appendBtn" class="secondary" onclick="appendMissing()">Send nye OK til SCANS_INBOX</button>
-    <button class="danger" onclick="clearAll()">TÃ¸m</button>
+    <button class="danger" onclick="clearAll()">Tøm</button>
   </div>
 
   <div class="card">
     <h3>Status</h3>
-    <div id="summary" class="muted">Ingen sÃ¸k ennÃ¥.</div>
+    <div id="summary" class="muted">Ingen søk ennå.</div>
     <div id="draftStatus" class="small muted"></div>
   </div>
 
   <div class="card">
-    <h3>âœ… Treff</h3>
+    <h3>✅ Treff</h3>
     <div id="foundList"></div>
   </div>
 
   <div class="card">
-    <h3>ðŸ“¥ Nye / manglende / kandidater</h3>
+    <h3>📥 Nye / manglende / kandidater</h3>
     <div id="missingList"></div>
   </div>
 
@@ -332,14 +333,14 @@ function updateModeUI() {
     defaultsTitle.textContent = 'Standardverdier til SCANS_FILM_INBOX';
     rawLookupBtn.style.display = LOOKUP_FILM_RAW_LOOKUP_ENABLED ? '' : 'none';
     preflightBtn.style.display = LOOKUP_FILM_RAW_LOOKUP_ENABLED && LOOKUP_FILM_UPCITEMDB_ENABLED ? '' : 'none';
-    preflightBtn.textContent = 'SÃ¸k med film-preflight';
+    preflightBtn.textContent = 'Søk med film-preflight';
     appendBtn.style.display = '';
     appendBtn.textContent = 'Send filmkandidater til SCANS_FILM_INBOX';
     appendIntakeBtn.style.display = 'none';
-    publisherInput.placeholder = 'Studio / distributÃ¸r, valgfritt';
+    publisherInput.placeholder = 'Studio / distributør, valgfritt';
     kassekodeInput.placeholder = 'f.eks. FILM-01';
-    document.getElementById('authorsInput').placeholder = 'RegissÃ¸r / skaper';
-    document.getElementById('addManualBtn').textContent = 'Legg til regissÃ¸r/tittel/Ã¥r';
+    document.getElementById('authorsInput').placeholder = 'Regissør / skaper';
+    document.getElementById('addManualBtn').textContent = 'Legg til regissør/tittel/år';
 
     modeNote.textContent = 'Skann filmstrekkoder, velg format og fyll kassekode. Send deretter direkte til SCANS_FILM_INBOX.';
 
@@ -357,7 +358,7 @@ function updateModeUI() {
     addCodeBtn.textContent = 'Legg til kode';
 
     defaultsTitle.textContent = 'Standardverdier til SCANS_MUSIC_INBOX';
-    preflightBtn.textContent = 'SÃ¸k med Discogs-preflight';
+    preflightBtn.textContent = 'Søk med Discogs-preflight';
     appendBtn.textContent = 'Send nye OK til SCANS_MUSIC_INBOX';
 
     if (appendIntakeBtn) appendIntakeBtn.style.display = 'none';
@@ -366,9 +367,9 @@ function updateModeUI() {
     if (publisherInput) publisherInput.placeholder = 'Label / forlag';
     if (kassekodeInput) kassekodeInput.placeholder = 'Kassekode, valgfritt for musikk';
 
-    modeNote.textContent = 'Musikkmodus sÃ¸ker pÃ¥ barcode, barcode_list, Discogs-ID og artist/tittel/Ã¥r. Manglende sendes til SCANS_MUSIC_INBOX.';
+    modeNote.textContent = 'Musikkmodus søker på barcode, barcode_list, Discogs-ID og artist/tittel/år. Manglende sendes til SCANS_MUSIC_INBOX.';
     document.getElementById('authorsInput').placeholder = 'Artist';
-    document.getElementById('addManualBtn').textContent = 'Legg til artist/tittel/label/Ã¥r';
+    document.getElementById('addManualBtn').textContent = 'Legg til artist/tittel/label/år';
 
     format.innerHTML = `
       <option></option>
@@ -385,7 +386,7 @@ function updateModeUI() {
     addCodeBtn.textContent = 'Legg til ISBN';
 
     defaultsTitle.textContent = 'Standardverdier til SCANS_INBOX';
-    preflightBtn.textContent = 'SÃ¸k med GB-preflight';
+    preflightBtn.textContent = 'Søk med GB-preflight';
     preflightBtn.style.display = '';
 
     if (appendIntakeBtn) {
@@ -399,9 +400,9 @@ function updateModeUI() {
     if (publisherInput) publisherInput.placeholder = 'Forlag';
     if (kassekodeInput) kassekodeInput.placeholder = 'f.eks. K26-001';
 
-    modeNote.textContent = 'Bokmodus sÃ¸ker pÃ¥ ISBN/ISBN10/manuell bok og sender NEW_INTAKE til SCANS_INBOX med kassekode.';
+    modeNote.textContent = 'Bokmodus søker på ISBN/ISBN10/manuell bok og sender NEW_INTAKE til SCANS_INBOX med kassekode.';
     document.getElementById('authorsInput').placeholder = 'Forfatter';
-    document.getElementById('addManualBtn').textContent = 'Legg til forfatter/tittel/forlag/Ã¥r';
+    document.getElementById('addManualBtn').textContent = 'Legg til forfatter/tittel/forlag/år';
 
     format.innerHTML = `
       <option>Innbundet</option>
@@ -460,8 +461,8 @@ function keepOrClearCodeInputAfterAdd(value, mode) {
   const inputEl = document.getElementById('isbnInput');
   const clean = normalizeBarcode(value).toUpperCase();
 
-  // Ved manuell ISBN10-registrering er det praktisk Ã¥ beholde
-  // forrige ISBN10 i feltet og sette cursor pÃ¥ slutten.
+  // Ved manuell ISBN10-registrering er det praktisk å beholde
+  // forrige ISBN10 i feltet og sette cursor på slutten.
   if (mode === 'BOOK' && isValidIsbn10(clean)) {
     inputEl.value = clean;
     inputEl.focus();
@@ -473,7 +474,7 @@ function keepOrClearCodeInputAfterAdd(value, mode) {
   }
 
   // Ved ISBN13 er det nyttig med en "kvittering" i feltet siden
-  // verdien ofte skal stÃ¥ igjen. Vi fjerner siste siffer slik at
+  // verdien ofte skal stå igjen. Vi fjerner siste siffer slik at
   // brukeren ser at koden ble registrert, men er klar for neste scan.
   if (mode === 'BOOK' && /^\d{13}$/.test(clean)) {
     inputEl.value = clean.slice(0, -1);
@@ -485,7 +486,7 @@ function keepOrClearCodeInputAfterAdd(value, mode) {
     return;
   }
 
-  // For ISBN13/strekkode og musikk er dagens oppfÃ¸rsel bedre:
+  // For ISBN13/strekkode og musikk er dagens oppførsel bedre:
   // klar for neste scan/kode.
   inputEl.value = '';
   inputEl.focus();
@@ -501,7 +502,7 @@ function addManual() {
 
   if (mode === 'FILM') {
     if (!title || !year) {
-      alert('Fyll tittel og Ã¥r. RegissÃ¸r kan stÃ¥ tom hvis den er ukjent.');
+      alert('Fyll tittel og år. Regissør kan stå tom hvis den er ukjent.');
       return;
     }
 
@@ -515,7 +516,7 @@ function addManual() {
     });
   } else if (mode === 'MUSIC') {
     if (!authors || !title || !year) {
-      alert('Fyll artist, tittel og Ã¥r.');
+      alert('Fyll artist, tittel og år.');
       return;
     }
 
@@ -532,7 +533,7 @@ function addManual() {
     });
   } else {
     if (!authors || !title || !publisher || !year) {
-      alert('Fyll forfatter, tittel, forlag og Ã¥r.');
+      alert('Fyll forfatter, tittel, forlag og år.');
       return;
     }
 
@@ -570,7 +571,7 @@ function runLookup() {
     return;
   }
 
-  setSummary('SÃ¸ker i RAW_v2 â€¦');
+  setSummary('Søker i RAW_v2 …');
 
   google.script.run
     .withSuccessHandler(res => {
@@ -579,7 +580,7 @@ function runLookup() {
     })
     .withFailureHandler(err => {
       alert(err.message || err);
-      setSummary('Feil ved sÃ¸k.');
+      setSummary('Feil ved søk.');
     })
     .LOOKUP_lookupBatch(items, { mode: getLookupMode() });
 }
@@ -597,7 +598,7 @@ function runLookupV2() {
       runLookup();
       return;
     }
-    setSummary('SÃ¸ker i RAW_v2 + UPCitemdb for ukjente filmstrekkoder â€¦');
+    setSummary('Søker i RAW_v2 + UPCitemdb for ukjente filmstrekkoder …');
 
     google.script.run
       .withSuccessHandler(function(rawRes) {
@@ -671,7 +672,7 @@ function runLookupV2() {
   }
 
   if (mode === 'BOOK') {
-    setSummary('SÃ¸ker i RAW_v2 + Google Books for manglende â€¦');
+    setSummary('Søker i RAW_v2 + Google Books for manglende …');
 
     google.script.run
       .withSuccessHandler(res => {
@@ -687,7 +688,7 @@ function runLookupV2() {
     return;
   }
 
-  setSummary('SÃ¸ker i RAW_v2 + Discogs for manglende musikk â€¦');
+  setSummary('Søker i RAW_v2 + Discogs for manglende musikk …');
 
   google.script.run
     .withSuccessHandler(rawRes => {
@@ -860,8 +861,8 @@ function appendMissing() {
 
   if (!missing.length) {
     alert(mode === 'MUSIC'
-      ? 'Ingen nye Discogs-treff Ã¥ sende.'
-      : 'Ingen nye bokkandidater Ã¥ sende.'
+      ? 'Ingen nye Discogs-treff å sende.'
+      : 'Ingen nye bokkandidater å sende.'
     );
     return;
   }
@@ -890,18 +891,18 @@ function appendMissing() {
 
 function appendFilmIntake() {
   if (!items.length) {
-    alert('Ingen filmkandidater Ã¥ sende.');
+    alert('Ingen filmkandidater å sende.');
     return;
   }
 
   const format = document.getElementById('format').value;
   const kassekode = document.getElementById('kassekode').value.trim();
   if (!format) {
-    alert('Velg filmformat fÃ¸rst.');
+    alert('Velg filmformat først.');
     return;
   }
   if (!kassekode) {
-    alert('Fyll kassekode fÃ¸r filmene sendes til SCANS_FILM_INBOX.');
+    alert('Fyll kassekode før filmene sendes til SCANS_FILM_INBOX.');
     return;
   }
 
@@ -961,7 +962,7 @@ function appendFilmIntake() {
     pickup_window: 'Etter avtale'
   };
 
-  setSummary('Sender filmkandidater til SCANS_FILM_INBOX â€¦');
+  setSummary('Sender filmkandidater til SCANS_FILM_INBOX …');
   google.script.run
     .withSuccessHandler(function(res) {
       alert(
@@ -972,10 +973,10 @@ function appendFilmIntake() {
         '\nSiste rad etter skriving: ' + (res.target_last_row || '?')
       );
       setSummary('Film-intake sendt. Session: ' + (res.session_name || '') +
-        ' Â· Marker raden(e) i SCANS_FILM_INBOX og kjÃ¸r filmimport til RAW_v2 fÃ¸r foto.');
+        ' · Marker raden(e) i SCANS_FILM_INBOX og kjør filmimport til RAW_v2 før foto.');
 
       // Fotoappen leser RAW_v2. Derfor skal lenken vises etter intake,
-      // men fÃ¸rst brukes etter at Film_Raw_Import er kjÃ¸rt.
+      // men først brukes etter at Film_Raw_Import er kjørt.
       var photoUrl = new URL(window.location.href);
       photoUrl.search = '?app=photo&seller=BABELB';
       var summary = document.getElementById('summary');
@@ -983,7 +984,7 @@ function appendFilmIntake() {
       link.href = photoUrl.toString();
       link.target = '_blank';
       link.rel = 'noopener';
-      link.textContent = 'Ã…pne Photo_App';
+      link.textContent = 'Åpne Photo_App';
       link.style.display = 'inline-block';
       link.style.marginTop = '0.6rem';
       link.style.fontWeight = '700';
@@ -1001,7 +1002,7 @@ function appendBookIntake() {
   const mode = getLookupMode();
 
   if (mode !== 'BOOK') {
-    alert('Bruk gammel musikkflyt for musikk forelÃ¸pig.');
+    alert('Bruk gammel musikkflyt for musikk foreløpig.');
     return;
   }
 
@@ -1011,14 +1012,14 @@ function appendBookIntake() {
   }
 
   if (!Array.isArray(results) || !results.length) {
-    alert('KjÃ¸r preflight-oppslag fÃ¸r du sender intake.');
+    alert('Kjør preflight-oppslag før du sender intake.');
     return;
   }
 
   if (results.some(function(result) {
     return result.contract_version !== 'BOOK_INTAKE_V1';
   })) {
-    alert('KjÃ¸r GB-preflight fÃ¸r du sender bokinntaket.');
+    alert('Kjør GB-preflight før du sender bokinntaket.');
     return;
   }
 
@@ -1026,12 +1027,12 @@ function appendBookIntake() {
   const lagersted = document.getElementById('lagersted').value.trim();
 
   if (!kassekode) {
-    alert('Fyll kassekode fÃ¸r du sender intake til SCANS_INBOX.');
+    alert('Fyll kassekode før du sender intake til SCANS_INBOX.');
     return;
   }
 
   if (!lagersted) {
-    alert('Fyll lagersted fÃ¸r du sender intake til SCANS_INBOX.');
+    alert('Fyll lagersted før du sender intake til SCANS_INBOX.');
     return;
   }
 
@@ -1059,7 +1060,7 @@ function appendBookIntake() {
     pickup_window: 'Etter avtale'
   };
 
-  setSummary('Sender intake til SCANS_INBOX â€¦');
+  setSummary('Sender intake til SCANS_INBOX …');
 
   google.script.run
     .withSuccessHandler(res => {
@@ -1085,7 +1086,7 @@ function appendBookIntake() {
         '\nSession: ' + session +
         '\nPreflight: ' + counts +
         '\nReadiness: ' + readinessCounts +
-        '\nNye AUTHORS i kÃ¸: ' + authorCreated +
+        '\nNye AUTHORS i kø: ' + authorCreated +
         (locationRegistration
           ? '\nLagersted: ' + (locationRegistration.message || locationRegistration.status || 'registrert')
           : '') +
@@ -1108,7 +1109,7 @@ function appendBookIntake() {
         setSummary(
           'Sendt til SCANS_INBOX. Session: ' +
           session +
-          ' Â· Counts: ' +
+          ' · Counts: ' +
           counts
         );
       } else {
@@ -1180,17 +1181,17 @@ function clearAll() {
   renderLocal();
   document.getElementById('foundList').innerHTML = '';
   document.getElementById('missingList').innerHTML = '';
-  setSummary('TÃ¸mt.');
+  setSummary('Tømt.');
 }
 
 function renderLocal() {
   const mode = getLookupMode();
   if (mode === 'FILM') {
-    setSummary('Modus: FILM Â· Input: ' + items.length + ' elementer. Klar til Ã¥ sende til SCANS_FILM_INBOX uten oppslag.');
+    setSummary('Modus: FILM · Input: ' + items.length + ' elementer. Klar til å sende til SCANS_FILM_INBOX uten oppslag.');
     return;
   }
-  const preflight = mode === 'MUSIC' ? 'SÃ¸k med Discogs-preflight' : 'SÃ¸k med GB-preflight';
-  setSummary('Modus: ' + mode + ' Â· Input: ' + items.length + ' elementer. Trykk â€œSÃ¸k i RAW_v2â€ eller â€œ' + preflight + 'â€.');
+  const preflight = mode === 'MUSIC' ? 'Søk med Discogs-preflight' : 'Søk med GB-preflight';
+  setSummary('Modus: ' + mode + ' · Input: ' + items.length + ' elementer. Trykk “Søk i RAW_v2” eller “' + preflight + '”.');
 }
 
 function renderResults(res) {
@@ -1201,7 +1202,7 @@ function renderResults(res) {
     return;
   }
 
-  setSummary('Modus: ' + (res.mode || getLookupMode()) + ' Â· Input: ' + res.count + ' Â· Treff: ' + res.found + ' Â· Ikke treff: ' + res.missing);
+  setSummary('Modus: ' + (res.mode || getLookupMode()) + ' · Input: ' + res.count + ' · Treff: ' + res.found + ' · Ikke treff: ' + res.missing);
 
   const found = results.filter(r => r.found);
   const missing = results.filter(r => !r.found);
@@ -1213,9 +1214,9 @@ function renderResults(res) {
       <div class="small muted">
         ${escapeHtml(r.match.creator || r.match.authors || '')}
         ${escapeHtml(r.match.year || '')}
-        Â· ${escapeHtml(r.match.format || '')}
-        Â· rad ${r.match.row}
-        Â· ${escapeHtml(r.match.eksemplarid || r.match.copy_seq || r.match.discogs_release_id || '')}
+        · ${escapeHtml(r.match.format || '')}
+        · rad ${r.match.row}
+        · ${escapeHtml(r.match.eksemplarid || r.match.copy_seq || r.match.discogs_release_id || '')}
       </div>
     </div>
   `).join('');
@@ -1234,10 +1235,10 @@ function renderFilmResults(res) {
   const noMatch = res.no_match || [];
 
   setSummary(
-    'Film Â· Input: ' + (res.count || 0) +
-    ' Â· Kjent i RAW_v2: ' + existing.length +
-    ' Â· Produktforslag: ' + productMatches.length +
-    ' Â· Uten treff: ' + noMatch.length
+    'Film · Input: ' + (res.count || 0) +
+    ' · Kjent i RAW_v2: ' + existing.length +
+    ' · Produktforslag: ' + productMatches.length +
+    ' · Uten treff: ' + noMatch.length
   );
 
   document.getElementById('foundList').innerHTML = existing.length
@@ -1249,9 +1250,9 @@ function renderFilmResults(res) {
             <div><strong>${escapeHtml(match.title || '')}</strong></div>
             <div class="small muted">
               ${escapeHtml(match.creator || '')}
-              ${match.year ? ' Â· ' + escapeHtml(match.year) : ''}
-              ${match.format ? ' Â· ' + escapeHtml(match.format) : ''}
-              ${match.row ? ' Â· RAW_v2 rad ' + escapeHtml(match.row) : ''}
+              ${match.year ? ' · ' + escapeHtml(match.year) : ''}
+              ${match.format ? ' · ' + escapeHtml(match.format) : ''}
+              ${match.row ? ' · RAW_v2 rad ' + escapeHtml(match.row) : ''}
             </div>
           </div>
         `;
@@ -1261,17 +1262,17 @@ function renderFilmResults(res) {
   let html = '';
   if (productMatches.length) {
     html += '<h4>Produktforslag fra UPCitemdb</h4>';
-    html += '<div class="small muted">Kontroller tittel og format mot omslaget fÃ¸r import.</div>';
+    html += '<div class="small muted">Kontroller tittel og format mot omslaget før import.</div>';
     html += productMatches.map(function(r) {
       const meta = r.meta || {};
       return `
         <div class="item">
-          <div class="ok">STREKKODETREFF â€” KREVER KONTROLL</div>
+          <div class="ok">STREKKODETREFF — KREVER KONTROLL</div>
           <div><strong>${escapeHtml(meta.title || '')}</strong></div>
           <div class="small muted">
             ${escapeHtml(meta.barcode || displayInput(r.input || {}))}
-            ${meta.brand ? ' Â· ' + escapeHtml(meta.brand) : ''}
-            ${meta.category ? ' Â· ' + escapeHtml(meta.category) : ''}
+            ${meta.brand ? ' · ' + escapeHtml(meta.brand) : ''}
+            ${meta.category ? ' · ' + escapeHtml(meta.category) : ''}
           </div>
         </div>
       `;
@@ -1283,7 +1284,7 @@ function renderFilmResults(res) {
     html += noMatch.map(function(r) {
       return `
         <div class="item">
-          <div class="bad">MANUELL METADATA NÃ˜DVENDIG</div>
+          <div class="bad">MANUELL METADATA NØDVENDIG</div>
           <div>${escapeHtml(displayInput(r.input || {}))}</div>
           <div class="small muted">${escapeHtml(r.reason || '')}</div>
         </div>
@@ -1307,13 +1308,13 @@ function renderResultsV2(res) {
 
   setSummary(
     'Input: ' + res.count +
-    ' Â· Eksisterende/mulige nye eksemplarer: ' + existing.length +
-    ' Â· Nye OK: ' + newOk.length +
-    ' Â· Delvis: ' + newPartial.length +
-    ' Â· Manuell uten ISBN: ' + newManualNoIsbn.length +
-    ' Â· Gyldig ISBN uten eksternt treff: ' + newValidIsbnNoGb.length +
-    ' Â· Ugyldig/uklar: ' + newNoMatch.length +
-    ' Â· Feil: ' + errors.length
+    ' · Eksisterende/mulige nye eksemplarer: ' + existing.length +
+    ' · Nye OK: ' + newOk.length +
+    ' · Delvis: ' + newPartial.length +
+    ' · Manuell uten ISBN: ' + newManualNoIsbn.length +
+    ' · Gyldig ISBN uten eksternt treff: ' + newValidIsbnNoGb.length +
+    ' · Ugyldig/uklar: ' + newNoMatch.length +
+    ' · Feil: ' + errors.length
   );
 
   const foundHtml = existing.map(function(r) {
@@ -1332,15 +1333,15 @@ function renderResultsV2(res) {
         examplesHtml += 'rad ' + escapeHtml(ex.row || '');
 
         if (ex.eksemplarid) {
-          examplesHtml += ' Â· ' + escapeHtml(ex.eksemplarid);
+          examplesHtml += ' · ' + escapeHtml(ex.eksemplarid);
         }
 
         if (ex.kassekode) {
-          examplesHtml += ' Â· kasse ' + escapeHtml(ex.kassekode);
+          examplesHtml += ' · kasse ' + escapeHtml(ex.kassekode);
         }
 
         if (ex.stock_status) {
-          examplesHtml += ' Â· ' + escapeHtml(ex.stock_status);
+          examplesHtml += ' · ' + escapeHtml(ex.stock_status);
         }
 
         examplesHtml += '</div>';
@@ -1351,16 +1352,16 @@ function renderResultsV2(res) {
 
     let html = '';
     html += '<div class="item">';
-    html += '<div class="ok">FINNES FRA FÃ˜R / MULIG NYTT EKSEMPLAR</div>';
+    html += '<div class="ok">FINNES FRA FØR / MULIG NYTT EKSEMPLAR</div>';
     html += '<div>' + escapeHtml(match.title || '') + '</div>';
     html += '<div class="small muted">';
     html += escapeHtml(match.creator || match.authors || '');
     html += ' ' + escapeHtml(match.year || '');
-    html += ' Â· rad ' + escapeHtml(match.row || '');
-    html += ' Â· ' + escapeHtml(match.eksemplarid || match.copy_seq || '');
+    html += ' · rad ' + escapeHtml(match.row || '');
+    html += ' · ' + escapeHtml(match.eksemplarid || match.copy_seq || '');
 
     if (count) {
-      html += ' Â· antall i RAW_v2: ' + escapeHtml(count);
+      html += ' · antall i RAW_v2: ' + escapeHtml(count);
     }
 
     html += '</div>';
@@ -1375,16 +1376,16 @@ function renderResultsV2(res) {
   let html = '';
 
   if (newOk.length) {
-    html += '<h4>ðŸŸ¢ Nye â€“ godt metadata-treff</h4>';
+    html += '<h4>🟢 Nye – godt metadata-treff</h4>';
     html += newOk.map(renderGbResult).join('');
   }
 
   if (newPartial.length) {
-    html += '<h4>ðŸŸ¡ Nye â€“ delvis metadata-treff</h4>';
+    html += '<h4>🟡 Nye – delvis metadata-treff</h4>';
     html += newPartial.map(renderGbResult).join('');
   }
   if (newManualNoIsbn.length) {
-    html += '<h4>ðŸ”µ Nye â€“ forfatter/tittel/Ã¥r uten ISBN</h4>';
+    html += '<h4>🔵 Nye – forfatter/tittel/år uten ISBN</h4>';
 
     html += newManualNoIsbn.map(function(r) {
       const input = r.input || {};
@@ -1396,12 +1397,12 @@ function renderResultsV2(res) {
 
       let itemHtml = '';
       itemHtml += '<div class="item">';
-      itemHtml += '<div class="ok">MANUELL BOKKANDIDAT â€“ UTEN ISBN</div>';
+      itemHtml += '<div class="ok">MANUELL BOKKANDIDAT – UTEN ISBN</div>';
       itemHtml += '<div><strong>' + escapeHtml(title) + '</strong></div>';
       itemHtml += '<div>' + escapeHtml(authors) + '</div>';
       itemHtml += '<div class="small muted">';
       itemHtml += escapeHtml(year);
-      itemHtml += ' Â· ' + escapeHtml(r.reason || 'NO_ISBN_BUT_HAS_AUTHOR_TITLE_YEAR');
+      itemHtml += ' · ' + escapeHtml(r.reason || 'NO_ISBN_BUT_HAS_AUTHOR_TITLE_YEAR');
       itemHtml += '</div>';
       itemHtml += '</div>';
 
@@ -1409,7 +1410,7 @@ function renderResultsV2(res) {
     }).join('');
   }
   if (newValidIsbnNoGb.length) {
-    html += '<h4>ðŸŸ  Nye â€“ gyldig ISBN / ikke funnet i ekstern kilde</h4>';
+    html += '<h4>🟠 Nye – gyldig ISBN / ikke funnet i ekstern kilde</h4>';
 
     html += newValidIsbnNoGb.map(function(r) {
       const input = r.input || {};
@@ -1418,11 +1419,11 @@ function renderResultsV2(res) {
 
       let itemHtml = '';
       itemHtml += '<div class="item">';
-      itemHtml += '<div class="bad">GYLDIG ISBN â€“ IKKE FUNNET I EKSTERN KILDE</div>';
+      itemHtml += '<div class="bad">GYLDIG ISBN – IKKE FUNNET I EKSTERN KILDE</div>';
       itemHtml += '<div><strong>' + escapeHtml(isbn || displayInput(input)) + '</strong></div>';
       itemHtml += '<div class="small muted">';
       itemHtml += escapeHtml(r.reason || 'EXTERNAL_ISBN_NOT_FOUND_VALID_ISBN');
-      itemHtml += ' Â· kandidat for manuell metadata / Akademika-paste';
+      itemHtml += ' · kandidat for manuell metadata / Akademika-paste';
       itemHtml += '</div>';
       itemHtml += '</div>';
 
@@ -1431,7 +1432,7 @@ function renderResultsV2(res) {
   }
 
   if (newNoMatch.length) {
-    html += '<h4>ðŸ”´ Ugyldig eller uklar kode</h4>';
+    html += '<h4>🔴 Ugyldig eller uklar kode</h4>';
 
     html += newNoMatch.map(function(r) {
       let itemHtml = '';
@@ -1446,7 +1447,7 @@ function renderResultsV2(res) {
   }
 
   if (errors.length) {
-    html += '<h4>âš ï¸ Feil</h4>';
+    html += '<h4>⚠️ Feil</h4>';
 
     html += errors.map(function(r) {
       let itemHtml = '';
@@ -1486,10 +1487,10 @@ function renderGbResult(r) {
       <div>${escapeHtml(authors)}</div>
       <div class="small muted">
         ${escapeHtml(year)}
-        ${publisher ? ' Â· ' + escapeHtml(publisher) : ''}
-        ${format ? ' Â· ' + escapeHtml(format) : ''}
+        ${publisher ? ' · ' + escapeHtml(publisher) : ''}
+        ${format ? ' · ' + escapeHtml(format) : ''}
         ${publisherSource ? ' [' + escapeHtml(publisherSource) + ']' : ''}
-        ${identifier ? ' Â· ' + escapeHtml(identifier) : ''}
+        ${identifier ? ' · ' + escapeHtml(identifier) : ''}
       </div>
     </div>
   `;
@@ -1503,7 +1504,7 @@ function displayInput(x) {
   if (x.isbn13) return x.isbn13;
   if (x.isbn10) return x.isbn10;
   if (x.raw) return x.raw;
-  return [x.artist || x.creator || x.authors, x.title, x.year].filter(Boolean).join(' â€“ ');
+  return [x.artist || x.creator || x.authors, x.title, x.year].filter(Boolean).join(' – ');
 }
 
 function setSummary(txt) {
@@ -1512,7 +1513,7 @@ function setSummary(txt) {
 
 async function startCamera() {
   if (!('BarcodeDetector' in window)) {
-    alert('BarcodeDetector stÃ¸ttes ikke i denne nettleseren.');
+    alert('BarcodeDetector støttes ikke i denne nettleseren.');
     return;
   }
 
@@ -1587,7 +1588,7 @@ function handleBarcodeDetected(rawCode) {
   if (code !== scanCandidate || now - scanCandidateTs > SCAN_CONFIRM_WINDOW_MS) {
     scanCandidate = code;
     scanCandidateTs = now;
-    document.getElementById('cameraStatus').textContent = 'Leser: ' + code + ' â€“ hold stille';
+    document.getElementById('cameraStatus').textContent = 'Leser: ' + code + ' – hold stille';
     return;
   }
 
@@ -1693,7 +1694,7 @@ function showScanFlash(text) {
   const el = document.getElementById('scanFlash');
   if (!el) return;
 
-  el.textContent = text || 'âœ“ SCANNET';
+  el.textContent = text || '✓ SCANNET';
   el.classList.remove('show');
 
   // Tving restart av animasjonen
@@ -1708,7 +1709,7 @@ function showScanFlash(text) {
 
 function scanFeedback(raw) {
   playScanSound();
-  showScanFlash('âœ“ ' + raw);
+  showScanFlash('✓ ' + raw);
 }
 
 function escapeHtml(s) {
@@ -1839,7 +1840,7 @@ function clearIntakeDraft() {
   try {
     localStorage.removeItem(LOOKUP_DRAFT_STORAGE_KEY);
     intakeSessionName = 'lookup_intake_' + Date.now();
-    showDraftStatus('Lokalt arbeidsutkast er tÃ¸mt.');
+    showDraftStatus('Lokalt arbeidsutkast er tømt.');
     maybeApplyTodaysKassekode_();
   } catch (err) {}
 }

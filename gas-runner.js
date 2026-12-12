@@ -64,11 +64,11 @@
     if (!execUrl) {
       throw new Error(
         'Mangler GAS /exec-URL. Sett window.BABELB_GAS_EXEC_URL i config.js, ' +
-        'eller apne siden med ?gasExecUrl=https://script.google.com/macros/s/.../exec'
+        'eller åpne siden med ?gasExecUrl=https://script.google.com/macros/s/.../exec'
       );
     }
     if (!apiToken) {
-      throw new Error('Mangler API-token. Apne siden med ?token=DIN_HEMMELIGE_NOKKEL.');
+      throw new Error('Mangler API-token. Åpne siden med ?token=DIN_HEMMELIGE_NØKKEL.');
     }
 
     const response = await fetch(execUrl, {
@@ -138,6 +138,13 @@
     getExecUrl: getExecUrl,
     getApiToken: getApiToken
   };
+
+  const initialExecUrl = getExecUrl();
+  const initialApiToken = getApiToken();
+  if (global.console && typeof global.console.info === 'function') {
+    global.console.info('[BabelBGas] GAS_EXEC_URL lagret:', initialExecUrl ? 'ja' : 'nei');
+    global.console.info('[BabelBGas] API_TOKEN lagret:', initialApiToken ? 'ja' : 'nei');
+  }
 
   global.google = global.google || {};
   global.google.script = global.google.script || {};

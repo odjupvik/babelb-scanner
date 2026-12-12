@@ -1,6 +1,7 @@
-﻿<!doctype html>
+<!doctype html>
 <html>
 <head>
+  <meta charset="utf-8">
   <base target="_top">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -218,22 +219,22 @@
 </head>
 
 <body>
-  <h1>ðŸ“· Babel B â€” Scans Flow</h1>
-  <div id="scanFlash" class="scan-flash">âœ“ SCANNET</div>
+  <h1>📷 Babel B — Scans Flow</h1>
+  <div id="scanFlash" class="scan-flash">✓ SCANNET</div>
 
   <div class="card">
     <h3>Arbeidsmodus</h3>
 
     <label>Modus</label>
     <select id="flowMode">
-      <option value="LOOKUP">LOOKUP â€” finn objekt/status</option>
-      <option value="INTAKE">INTAKE â€” registrering inn</option>
-      <option value="PHOTO">PHOTO â€” fotoarbeid</option>
-      <option value="METADATA">METADATA â€” metadataarbeid</option>
-      <option value="BOX">BOX â€” kassearbeid</option>
-      <option value="MOVE_BOX">MOVE_BOX â€” flytt kasse</option>
-      <option value="STOCKTAKE">STOCKTAKE â€” beholdningskontroll</option>
-      <option value="ORDER_PICK">ORDER_PICK â€” ordreplukk senere</option>
+      <option value="LOOKUP">LOOKUP — finn objekt/status</option>
+      <option value="INTAKE">INTAKE — registrering inn</option>
+      <option value="PHOTO">PHOTO — fotoarbeid</option>
+      <option value="METADATA">METADATA — metadataarbeid</option>
+      <option value="BOX">BOX — kassearbeid</option>
+      <option value="MOVE_BOX">MOVE_BOX — flytt kasse</option>
+      <option value="STOCKTAKE">STOCKTAKE — beholdningskontroll</option>
+      <option value="ORDER_PICK">ORDER_PICK — ordreplukk senere</option>
     </select>
 
     <div class="row">
@@ -262,7 +263,7 @@
     </div>
 
     <div class="small muted">
-      Scanner ISBN/EAN/UPC/Code128/QR der nettleseren stÃ¸tter det. Ved treff kjÃ¸res statuskort automatisk.
+      Scanner ISBN/EAN/UPC/Code128/QR der nettleseren støtter det. Ved treff kjøres statuskort automatisk.
     </div>
   </div>
 
@@ -272,8 +273,8 @@
     <label>Strekkode / ISBN / eksemplarID</label>
     <input id="mainInput" placeholder="978..., ISBN10, BB-...-01">
 
-    <button onclick="runScansFlow()">SÃ¸k / hent statuskort</button>
-    <button class="secondary" onclick="clearInput()">TÃ¸m input</button>
+    <button onclick="runScansFlow()">Søk / hent statuskort</button>
+    <button class="secondary" onclick="clearInput()">Tøm input</button>
 
     <div class="small muted">
       Bruk dette for ISBN13, ISBN10, barcode eller eksemplarID.
@@ -285,10 +286,10 @@
 
     <input id="authorsManual" placeholder="Forfatter">
     <input id="titleManual" placeholder="Tittel">
-    <input id="yearManual" placeholder="Ã…r">
+    <input id="yearManual" placeholder="År">
 
     <button class="secondary" onclick="runManualScansFlow()">
-      SÃ¸k med forfatter/tittel/Ã¥r
+      Søk med forfatter/tittel/år
     </button>
   </div>
 
@@ -346,7 +347,7 @@
 
   <div class="card">
     <h3>Status</h3>
-    <div id="summary" class="muted">Ingen sÃ¸k ennÃ¥.</div>
+    <div id="summary" class="muted">Ingen søk ennå.</div>
   </div>
 
   <div class="card">
@@ -356,7 +357,7 @@
 
   <div class="card">
     <h3>Mangler / advarsler</h3>
-    <div id="summaryDetails" class="muted">Ingen status ennÃ¥.</div>
+    <div id="summaryDetails" class="muted">Ingen status ennå.</div>
   </div>
 
   <div class="card actionPanel">
@@ -379,7 +380,7 @@
     </button>
 
     <button class="danger" onclick="clearAll()">
-      TÃ¸m skjerm
+      Tøm skjerm
     </button>
 
     <div id="actionStatus" class="small muted"></div>
@@ -389,7 +390,7 @@
     <h3>Foto av bok</h3>
 
     <div class="small muted">
-      RekkefÃ¸lge: forside â†’ bakside â†’ tittelside â†’ kolofon â†’ tekstprÃ¸ve.
+      Rekkefølge: forside → bakside → tittelside → kolofon → tekstprøve.
     </div>
 
     <label>Bildetype</label>
@@ -398,7 +399,7 @@
       <option value="backfull">2. Bakside</option>
       <option value="titlefull">3. Tittelside</option>
       <option value="colophonfull">4. Kolofon</option>
-      <option value="textsamplefull">5. TekstprÃ¸ve</option>
+      <option value="textsamplefull">5. Tekstprøve</option>
       <option value="spinefull">Rygg / spine</option>
     </select>
 
@@ -411,7 +412,7 @@
     </button>
 
     <div id="photoStatus" class="small muted">
-      Start kamera fÃ¸rst hvis bildet ikke vises.
+      Start kamera først hvis bildet ikke vises.
     </div>
 
     <canvas id="photoCanvas" style="display:none"></canvas>
@@ -419,7 +420,7 @@
 
   <div class="card">
     <h3>Teknisk respons</h3>
-    <pre id="debugBox">Ingen respons ennÃ¥.</pre>
+    <pre id="debugBox">Ingen respons ennå.</pre>
   </div>
 
 <script>
@@ -460,7 +461,7 @@ function runScansFlow() {
   const raw = document.getElementById('mainInput').value.trim();
 
   if (!raw) {
-    alert('Skriv ISBN / eksemplarID / barcode fÃ¸rst.');
+    alert('Skriv ISBN / eksemplarID / barcode først.');
     return;
   }
 
@@ -478,7 +479,7 @@ function runManualScansFlow() {
   const year = document.getElementById('yearManual').value.trim();
 
   if (!authors || !title || !year) {
-    alert('Fyll forfatter, tittel og Ã¥r.');
+    alert('Fyll forfatter, tittel og år.');
     return;
   }
 
@@ -491,7 +492,7 @@ function runManualScansFlow() {
 }
 
 function callScansFlow(payload) {
-  setSummary('SÃ¸ker i RAW_v2 â€¦');
+  setSummary('Søker i RAW_v2 …');
   setActionStatus('');
 
   google.script.run
@@ -527,9 +528,9 @@ function handleScansFlowResponse(res) {
 
   setSummary(
     'Event: ' + currentEventId +
-    ' Â· Status: ' + status +
-    ' Â· Treff: ' + count +
-    ' Â· Neste: ' + (primary || '')
+    ' · Status: ' + status +
+    ' · Treff: ' + count +
+    ' · Neste: ' + (primary || '')
   );
 
   document.getElementById('debugBox').textContent = JSON.stringify(res, null, 2);
@@ -553,8 +554,8 @@ function renderStatusCard(card) {
     '<div class="status-title">' + esc(card.title || '(uten tittel)') + '</div>',
     '<div class="status-sub">' +
       esc(card.authors || '') +
-      (card.year ? ' Â· ' + esc(card.year) : '') +
-      (card.publisher ? ' Â· ' + esc(card.publisher) : '') +
+      (card.year ? ' · ' + esc(card.year) : '') +
+      (card.publisher ? ' · ' + esc(card.publisher) : '') +
     '</div>',
 
     kv('EksemplarID', card.eksemplarid || ''),
@@ -628,7 +629,7 @@ function renderActionButtons(actions) {
     actions.indexOf('ADD_TO_SCANS_INBOX') === -1 || !currentEventId
   );
 
-  // Foto skal kunne startes sÃ¥ snart vi har Ã©n entydig RAW_v2-rad.
+  // Foto skal kunne startes så snart vi har én entydig RAW_v2-rad.
   // Vi krever ikke at action_suggestions eksplisitt inneholder OPEN_PHOTO_TASK.
   setButtonDisabled_(
     'btnPhoto',
@@ -643,7 +644,7 @@ function renderActionButtons(actions) {
   setActionStatus(
     actions.length
       ? 'Forslag: ' + actions.join(', ')
-      : 'Ingen foreslÃ¥tte handlinger.'
+      : 'Ingen foreslåtte handlinger.'
   );
 }
 
@@ -656,7 +657,7 @@ function setButtonDisabled_(id, disabled) {
 function repairStatus() {
   if (!currentEventId) return;
 
-  setActionStatus('Reparerer statusfelt â€¦');
+  setActionStatus('Reparerer statusfelt …');
 
   google.script.run
     .withSuccessHandler(function(res) {
@@ -673,11 +674,11 @@ function setKassekode() {
   const kassekode = document.getElementById('kassekode').value.trim();
 
   if (!kassekode) {
-    alert('Skriv kassekode fÃ¸rst.');
+    alert('Skriv kassekode først.');
     return;
   }
 
-  setActionStatus('Setter kassekode â€¦');
+  setActionStatus('Setter kassekode …');
 
   google.script.run
     .withSuccessHandler(function(res) {
@@ -693,7 +694,7 @@ function addToScansInbox() {
 
   const options = buildBasePayload();
 
-  setActionStatus('Sender til SCANS_INBOX â€¦');
+  setActionStatus('Sender til SCANS_INBOX …');
 
   google.script.run
     .withSuccessHandler(function(res) {
@@ -741,11 +742,11 @@ function clearAll() {
   document.getElementById('yearManual').value = '';
 
   document.getElementById('statusCard').innerHTML = 'Ingen objekt valgt.';
-  document.getElementById('summaryDetails').innerHTML = 'Ingen status ennÃ¥.';
-  document.getElementById('debugBox').textContent = 'Ingen respons ennÃ¥.';
+  document.getElementById('summaryDetails').innerHTML = 'Ingen status ennå.';
+  document.getElementById('debugBox').textContent = 'Ingen respons ennå.';
 
   renderActionButtons([]);
-  setSummary('TÃ¸mt.');
+  setSummary('Tømt.');
   setActionStatus('');
 }
 
@@ -765,8 +766,8 @@ async function startCamera() {
   try {
     if (!('BarcodeDetector' in window)) {
       document.getElementById('cameraStatus').textContent =
-        'BarcodeDetector stÃ¸ttes ikke i denne nettleseren.';
-      alert('BarcodeDetector stÃ¸ttes ikke i denne nettleseren.');
+        'BarcodeDetector støttes ikke i denne nettleseren.';
+      alert('BarcodeDetector støttes ikke i denne nettleseren.');
       return;
     }
 
@@ -848,7 +849,7 @@ async function scanLoop() {
       }
     }
   } catch (e) {
-    // Ignorer enkeltfeil i lÃ¸kken.
+    // Ignorer enkeltfeil i løkken.
   }
 
   requestAnimationFrame(scanLoop);
@@ -870,7 +871,7 @@ function handleBarcodeDetected(rawCode) {
   }
 
   // Krev samme kode to ganger innen kort tid.
-  // Dette reduserer feilscanning uten Ã¥ gjÃ¸re UI tregt.
+  // Dette reduserer feilscanning uten å gjøre UI tregt.
   if (
     normalized !== scanCandidate ||
     now - scanCandidateTs > SCAN_CONFIRM_WINDOW_MS
@@ -879,7 +880,7 @@ function handleBarcodeDetected(rawCode) {
     scanCandidateTs = now;
 
     document.getElementById('cameraStatus').textContent =
-      'Leser: ' + raw + ' â€“ hold stille';
+      'Leser: ' + raw + ' – hold stille';
 
     return;
   }
@@ -912,15 +913,15 @@ function isAcceptableScansFlowCode(raw, normalized) {
   if (!code) return false;
 
   // Intern Babel B-ID.
-  if (/^BB-[A-Z0-9Ã†Ã˜Ã…_-]+-\d{2}$/i.test(rawText)) return true;
-  if (/^BB-[A-Z0-9Ã†Ã˜Ã…_-]+-\d{2}$/i.test(code)) return true;
+  if (/^BB-[A-Z0-9ÆØÅ_-]+-\d{2}$/i.test(rawText)) return true;
+  if (/^BB-[A-Z0-9ÆØÅ_-]+-\d{2}$/i.test(code)) return true;
 
   // ISBN10.
   if (isValidIsbn10(code)) return true;
 
   // EAN13/ISBN13/UPC/EAN8 og andre relevante strekkoder.
-  // Vi aksepterer 8â€“14 siffer fordi Scans_Flow kan bruke barcode
-  // ogsÃ¥ for musikk/generiske objekter.
+  // Vi aksepterer 8–14 siffer fordi Scans_Flow kan bruke barcode
+  // også for musikk/generiske objekter.
   if (/^\d{8,14}$/.test(code)) return true;
 
   return false;
@@ -982,7 +983,7 @@ function showScanFlash(text) {
   const el = document.getElementById('scanFlash');
   if (!el) return;
 
-  el.textContent = text || 'âœ“ SCANNET';
+  el.textContent = text || '✓ SCANNET';
   el.classList.remove('show');
 
   // Tving restart av animasjonen.
@@ -997,7 +998,7 @@ function showScanFlash(text) {
 
 function scanFeedback(raw) {
   playScanSound();
-  showScanFlash('âœ“ ' + raw);
+  showScanFlash('✓ ' + raw);
 }
 
 /** =========================
@@ -1006,7 +1007,7 @@ function scanFeedback(raw) {
 
 function openPhotoPanel() {
   if (!currentEventId || !currentRawRow) {
-    alert('SÃ¸k opp Ã©n bestemt RAW-rad fÃ¸rst.');
+    alert('Søk opp én bestemt RAW-rad først.');
     return;
   }
 
@@ -1048,13 +1049,13 @@ function guessNextPhotoSlot(card) {
 
 function captureBookPhoto() {
   if (!currentEventId) {
-    alert('Mangler event. SÃ¸k opp boka fÃ¸rst.');
+    alert('Mangler event. Søk opp boka først.');
     return;
   }
 
   const video = document.getElementById('video');
   if (!video || !video.videoWidth || !video.videoHeight) {
-    alert('Kamera er ikke klart. Trykk Start kamera fÃ¸rst.');
+    alert('Kamera er ikke klart. Trykk Start kamera først.');
     return;
   }
 
@@ -1083,7 +1084,7 @@ function captureBookPhoto() {
   const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
 
   document.getElementById('photoStatus').textContent =
-    'Lagrer ' + slot + ' â€¦';
+    'Lagrer ' + slot + ' …';
 
   google.script.run
     .withSuccessHandler(function(res) {
@@ -1112,12 +1113,12 @@ function captureBookPhoto() {
 
 function finishBookPhoto() {
   if (!currentEventId) {
-    alert('Mangler event. SÃ¸k opp boka fÃ¸rst.');
+    alert('Mangler event. Søk opp boka først.');
     return;
   }
 
   document.getElementById('photoStatus').textContent =
-    'Kontrollerer foto og markerer ferdig â€¦';
+    'Kontrollerer foto og markerer ferdig …';
 
   google.script.run
     .withSuccessHandler(function(res) {

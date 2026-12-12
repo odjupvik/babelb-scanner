@@ -9,7 +9,12 @@
     h1 { font-size: 24px; margin: 0 0 16px; }
     a { display: block; padding: 12px 0; font-size: 18px; }
     code { background: #f2f2f2; padding: 2px 5px; border-radius: 4px; }
+    .setup { margin-top: 18px; padding: 12px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa; }
+    .ok { color: #087a08; font-weight: 700; }
+    .bad { color: #b00020; font-weight: 700; }
   </style>
+  <script src="config.js"></script>
+  <script src="gas-runner.js"></script>
 </head>
 <body>
   <h1>Babel B scannerapper</h1>
@@ -18,7 +23,31 @@
   <a href="scans-flow.html">Scans flow</a>
   <a href="locations.html">Kasse / lagersted</a>
   <p>
-    Sett GAS-URL med <code>?gasExecUrl=...</code> eller <code>config.js</code>.
+    Sett GAS-URL med <code>?gasExecUrl=...</code> og API-token med <code>?token=...</code>.
   </p>
+  <div class="setup">
+    <div>GAS_EXEC_URL: <span id="gasUrlStatus">Sjekker...</span></div>
+    <div>API_TOKEN: <span id="apiTokenStatus">Sjekker...</span></div>
+  </div>
+  <script>
+    (function renderSetupStatus() {
+      const gasUrl = window.BabelBGas && window.BabelBGas.getExecUrl
+        ? window.BabelBGas.getExecUrl()
+        : '';
+      const apiToken = window.BabelBGas && window.BabelBGas.getApiToken
+        ? window.BabelBGas.getApiToken()
+        : '';
+
+      function setStatus(id, ok) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = ok ? 'lagret' : 'mangler';
+        el.className = ok ? 'ok' : 'bad';
+      }
+
+      setStatus('gasUrlStatus', !!gasUrl);
+      setStatus('apiTokenStatus', !!apiToken);
+    })();
+  </script>
 </body>
 </html>
