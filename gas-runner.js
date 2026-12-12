@@ -1,7 +1,8 @@
 (function installGasRunner(global) {
   'use strict';
 
-  const STORAGE_KEY = 'babelb_gas_exec_url';
+  const EXEC_URL_STORAGE_KEY = 'babelb_gas_exec_url';
+  const API_TOKEN_STORAGE_KEY = 'babelb_api_token';
 
   function readQueryUrl() {
     try {
@@ -12,11 +13,20 @@
     }
   }
 
+  function readQueryToken() {
+    try {
+      const url = new URL(global.location.href);
+      return url.searchParams.get('token') || '';
+    } catch (err) {
+      return '';
+    }
+  }
+
   function getExecUrl() {
     const fromQuery = readQueryUrl();
     if (fromQuery) {
       try {
-        global.localStorage.setItem(STORAGE_KEY, fromQuery);
+        global.localStorage.setItem(EXEC_URL_STORAGE_KEY, fromQuery);
       } catch (err) {}
       return fromQuery;
     }
@@ -26,7 +36,23 @@
     }
 
     try {
-      return global.localStorage.getItem(STORAGE_KEY) || '';
+      return global.localStorage.getItem(EXEC_URL_STORAGE_KEY) || '';
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function getApiToken() {
+    const fromQuery = readQueryToken();
+    if (fromQuery) {
+      try {
+        global.localStorage.setItem(API_TOKEN_STORAGE_KEY, fromQuery);
+      } catch (err) {}
+      return fromQuery;
+    }
+
+    try {
+      return global.localStorage.getItem(API_TOKEN_STORAGE_KEY) || '';
     } catch (err) {
       return '';
     }
@@ -34,11 +60,15 @@
 
   async function callAppsScript(action, args) {
     const execUrl = getExecUrl();
+    const apiToken = getApiToken();
     if (!execUrl) {
       throw new Error(
         'Mangler GAS /exec-URL. Sett window.BABELB_GAS_EXEC_URL i config.js, ' +
         'eller apne siden med ?gasExecUrl=https://script.google.com/macros/s/.../exec'
       );
+    }
+    if (!apiToken) {
+      throw new Error('Mangler API-token. Apne siden med ?token=DIN_HEMMELIGE_NOKKEL.');
     }
 
     const response = await fetch(execUrl, {
@@ -47,6 +77,7 @@
         'Content-Type': 'text/plain;charset=utf-8'
       },
       body: JSON.stringify({
+        apiToken: apiToken,
         action: action,
         args: Array.prototype.slice.call(args || [])
       })
@@ -104,7 +135,8 @@
 
   global.BabelBGas = {
     call: callAppsScript,
-    getExecUrl: getExecUrl
+    getExecUrl: getExecUrl,
+    getApiToken: getApiToken
   };
 
   global.google = global.google || {};

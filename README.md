@@ -29,6 +29,15 @@ Or open any static page once with:
 
 The adapter stores that URL in `localStorage` for later visits.
 
+Do not put the API token in `config.js`. Open the page once with:
+
+```text
+?token=YOUR_SECRET_API_TOKEN
+```
+
+The token is stored only in browser `localStorage` and sent as `apiToken` in
+the JSON body for each Apps Script call.
+
 ## Apps Script deployment
 
 Deploy the Apps Script project as a web app after `apps_script_doPost.js` is
@@ -41,7 +50,11 @@ The frontend sends JSON as `text/plain;charset=utf-8`:
 fetch(GAS_EXEC_URL, {
   method: 'POST',
   headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-  body: JSON.stringify({ action: 'SF_receiveInput', args: [payload] })
+  body: JSON.stringify({
+    apiToken: tokenFromLocalStorage,
+    action: 'SF_receiveInput',
+    args: [payload]
+  })
 });
 ```
 
