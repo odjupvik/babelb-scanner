@@ -11,7 +11,7 @@
       body {
         font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
         margin: 0;
-        padding: 1rem;
+        padding: 0.65rem;
         background: #fafafa;
         line-height: 1.4;
         color: #111;
@@ -81,10 +81,10 @@
   
       #video {
         width: 100%;
-        height: 34vh;
+        height: 30vh;
         background: #000;
         object-fit: contain;
-        border-radius: 10px;
+        border-radius: 8px;
       }
   
       #scanOverlay {
@@ -420,6 +420,97 @@
         font-weight: 900;
         margin-bottom: 0.6rem;
       }
+
+      body.task-open .task-summary {
+        display: none;
+      }
+
+      body.photo-active {
+        padding-bottom: 6.8rem;
+      }
+
+      body.photo-active #cameraWrapper {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: #fafafa;
+        padding-bottom: 0.35rem;
+      }
+
+      body.photo-active #video {
+        height: min(42vh, 360px);
+        border-radius: 6px;
+      }
+
+      body.photo-active .camera-actions,
+      body.photo-active .tabs,
+      body.photo-active #pageTitle {
+        display: none;
+      }
+
+      body.photo-active .worker-panel {
+        margin-top: 0.35rem;
+        padding: 0.65rem;
+        border-radius: 8px;
+      }
+
+      body.photo-active .worker-title,
+      body.photo-active .counter {
+        margin-bottom: 0.25rem;
+      }
+
+      body.photo-active .worker-meta {
+        margin-bottom: 0.45rem;
+      }
+
+      body.photo-active .worker-actions {
+        gap: 0.4rem;
+        margin-top: 0.45rem;
+      }
+
+      body.photo-active .worker-actions button,
+      body.photo-active .worker-actions select {
+        min-height: 3rem;
+        padding: 0.65rem;
+        font-size: 1rem;
+      }
+
+      body.photo-active .photo-primary-actions {
+        display: grid;
+        grid-template-columns: 1.7fr 1.05fr 0.95fr 0.8fr;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 30;
+        margin: 0;
+        padding: 0.45rem 0.55rem calc(0.45rem + env(safe-area-inset-bottom));
+        background: #fff;
+        border-top: 2px solid #ddd;
+        box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.12);
+      }
+
+      body.photo-active #capturePhotoBtn {
+        font-size: 1.1rem;
+      }
+
+      body.photo-active #photoPreviewList {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.45rem;
+      }
+
+      body.photo-active .image-preview-item {
+        padding: 0.35rem;
+      }
+
+      body.photo-active .image-preview-item img {
+        max-height: 120px;
+      }
+
+      body.photo-active .next-task-line,
+      body.photo-active .worker-queue {
+        display: none;
+      }
     </style>
     <script src="config.js"></script>
   <script src="gas-runner.js"></script>
@@ -555,7 +646,7 @@
             <button type="button" id="stopPhotoCameraBtn">Stopp kamera</button>
           </div>
   
-          <div class="worker-actions">
+          <div class="worker-actions photo-primary-actions">
             <button type="button" id="capturePhotoBtn">Ta bilde</button>
             <button type="button" id="nextPhotoBtn">Neste bok</button>
             <button type="button" id="skipPhotoBtn">Hopp over</button>
@@ -733,6 +824,7 @@
   
       function setTab(tabName) {
         const registerActive = tabName === 'register';
+        document.body.classList.remove('task-open', 'photo-active');
   
         if (!registerActive) {
           stopCamera();
@@ -1777,6 +1869,8 @@
         currentTaskDetail = null;
         currentPhotoShots = [];
         currentTaskItems = [];
+        document.body.classList.add('task-open');
+        document.body.classList.toggle('photo-active', type === 'PHOTO');
   
         workerPanel.classList.remove('hidden');
         workerTitle.textContent = taskTypeLabel(type);
@@ -1805,6 +1899,7 @@
               workerMeta.innerHTML = '<span class="pill">Åpner valgt oppgave …</span>';
               showWorkerForCurrentTask();
             } else {
+              document.body.classList.remove('task-open', 'photo-active');
               workerTitle.textContent = taskTypeLabel(type);
               workerCounter.textContent = '';
               workerMeta.textContent = 'Ingen oppgaver i ' + taskTypeLabel(type).toLowerCase() + '.';
@@ -1813,6 +1908,7 @@
             }
           })
           .withFailureHandler(function(err) {
+            document.body.classList.remove('task-open', 'photo-active');
             tabTasksBtn.disabled = false;
             taskBadgeBtn.disabled = false;
   
@@ -1830,6 +1926,7 @@
         workerMetadata.classList.add('hidden');
         workerPrice.classList.add('hidden');
         workerControl.classList.add('hidden');
+        document.body.classList.toggle('photo-active', currentTaskType === 'PHOTO');
       }
   
       function showWorkerForCurrentTask() {
@@ -1837,6 +1934,7 @@
         setWorkerBusy(false);
   
         if (!currentTaskItems.length || currentTaskIndex >= currentTaskItems.length) {
+          document.body.classList.remove('photo-active');
           workerTitle.textContent = 'Oppgaven er fullført';
           workerCounter.textContent = '';
           workerMeta.textContent = 'Ingen flere oppgaver i denne batchen.';
@@ -2332,6 +2430,7 @@
       });
   
       finishPhotoBtn.addEventListener('click', function() {
+        document.body.classList.remove('task-open', 'photo-active');
         stopCamera();
         workerPanel.classList.add('hidden');
         setTab('tasks');
@@ -2360,6 +2459,7 @@
       });
   
       finishMetaBtn.addEventListener('click', function() {
+        document.body.classList.remove('task-open', 'photo-active');
         workerPanel.classList.add('hidden');
         setTab('tasks');
       });
@@ -2385,6 +2485,7 @@
       });
   
       finishPriceBtn.addEventListener('click', function() {
+        document.body.classList.remove('task-open', 'photo-active');
         workerPanel.classList.add('hidden');
         setTab('tasks');
       });
@@ -2434,6 +2535,7 @@
       });
   
       finishControlBtn.addEventListener('click', function() {
+        document.body.classList.remove('task-open', 'photo-active');
         workerPanel.classList.add('hidden');
         setTab('tasks');
       });
